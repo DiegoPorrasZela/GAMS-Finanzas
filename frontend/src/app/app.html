@@ -13,8 +13,8 @@
     <!-- Con sesión, en celular y tablet estos enlaces van en la barra inferior (app-navegacion-movil) -->
     <div
       class="flex-wrap gap-2 lg:flex lg:flex-nowrap lg:gap-1"
-      [class.hidden]="usuario()"
-      [class.flex]="!usuario()"
+      [class.hidden]="conBarraInferior()"
+      [class.flex]="!conBarraInferior()"
     >
       @for (enlace of enlaces(); track enlace.ruta) {
         <a
@@ -31,8 +31,8 @@
     <!-- Sesión (sin que los textos se partan en dos líneas: lo menos importante se oculta si falta espacio) -->
     <div
       class="shrink-0 items-center gap-3 text-sm lg:flex"
-      [class.hidden]="usuario()"
-      [class.flex]="!usuario()"
+      [class.hidden]="conBarraInferior()"
+      [class.flex]="!conBarraInferior()"
     >
       @if (usuario(); as usuario) {
         @if (sePuedeInstalar()) {
@@ -46,13 +46,15 @@
             <app-icono nombre="instalar" class="size-5" />
           </button>
         }
-        <button
-          type="button"
-          (click)="registrar()"
-          class="rounded-md bg-green-600 px-3 py-1.5 font-semibold text-white transition-colors hover:bg-green-700"
-        >
-          + Registrar
-        </button>
+        @if (puedeFinanzas()) {
+          <button
+            type="button"
+            (click)="registrar()"
+            class="rounded-md bg-green-600 px-3 py-1.5 font-semibold text-white transition-colors hover:bg-green-700"
+          >
+            + Registrar
+          </button>
+        }
         <span class="text-gray-300">
           <span class="hidden max-w-40 truncate align-bottom 2xl:inline-block">{{
             usuario.nombre
@@ -86,11 +88,11 @@
 </header>
 
 <!-- Con sesión, en celular se deja espacio abajo para la barra de pestañas -->
-<main class="max-w-6xl mx-auto px-4 py-8 lg:pb-8" [class.pb-28]="usuario()">
+<main class="max-w-6xl mx-auto px-4 py-8 lg:pb-8" [class.pb-28]="conBarraInferior()">
   <router-outlet></router-outlet>
 </main>
 
-@if (usuario()) {
+@if (conBarraInferior()) {
   <app-navegacion-movil />
   <!-- Se descarga cuando el navegador queda libre: no pesa en la primera carga y ya está listo al tocar "+" -->
   @defer (on idle) {

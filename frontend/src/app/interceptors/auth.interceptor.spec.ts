@@ -16,7 +16,13 @@ describe('authInterceptor', () => {
       JSON.stringify({
         token: 'token-de-prueba',
         expiraEn: '2099-01-01T00:00:00Z',
-        usuario: { id: 2, nombre: 'Usuario Demo', email: 'demo@gams.pe', rol: 'USUARIO' },
+        usuario: {
+          id: 2,
+          nombre: 'Usuario Demo',
+          email: 'demo@gams.pe',
+          rol: 'USUARIO',
+          permisos: ['FINANZAS_PROPIAS', 'PERFIL_PROPIO'],
+        },
       }),
     );
     TestBed.configureTestingModule({

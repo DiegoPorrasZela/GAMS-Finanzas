@@ -12,6 +12,28 @@ describe('Admin (categorías)', () => {
   let pagina: HTMLElement;
 
   beforeEach(async () => {
+    // Administrador con todos los permisos (la página muestra cada sección según los permisos del rol)
+    localStorage.setItem(
+      'gams-sesion',
+      JSON.stringify({
+        token: 't',
+        expiraEn: '2099-01-01T00:00:00Z',
+        usuario: {
+          id: 1,
+          nombre: 'Administrador',
+          email: 'admin@gams.pe',
+          rol: 'ADMIN',
+          permisos: [
+            'CATEGORIAS_GESTIONAR',
+            'USUARIOS_GESTIONAR',
+            'ROLES_GESTIONAR',
+            'REPORTES_VER',
+            'FINANZAS_PROPIAS',
+            'PERFIL_PROPIO',
+          ],
+        },
+      }),
+    );
     await TestBed.configureTestingModule({
       imports: [Admin],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -26,10 +48,53 @@ describe('Admin (categorías)', () => {
       { id: 3, nombre: 'Ahorro', tipo: 'GASTO', icono: 'alcancia', color: 'cielo' },
     ]);
     http.expectOne(`${api}/usuarios`).flush([]);
+    http.expectOne(`${api}/roles`).flush([
+      {
+        id: 1,
+        nombre: 'ADMIN',
+        descripcion: 'Administra',
+        estado: 'ACTIVO',
+        permisos: ['ROLES_GESTIONAR', 'USUARIOS_GESTIONAR'],
+      },
+      {
+        id: 3,
+        nombre: 'ANALISTA',
+        descripcion: 'Ve reportes',
+        estado: 'ACTIVO',
+        permisos: ['REPORTES_VER'],
+      },
+    ]);
+    http.expectOne(`${api}/permisos`).flush([
+      { id: 4, nombre: 'USUARIOS_GESTIONAR', descripcion: 'Gestionar cuentas', estado: 'ACTIVO' },
+      { id: 5, nombre: 'ROLES_GESTIONAR', descripcion: 'Gestionar roles', estado: 'ACTIVO' },
+      { id: 6, nombre: 'REPORTES_VER', descripcion: 'Ver reportes', estado: 'ACTIVO' },
+    ]);
     await fixture.whenStable();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
+
+  it('should give a role a permission from the matrix, and not let ADMIN lose its fixed ones', async () => {
+    const casilla = (etiqueta: string) =>
+      pagina.querySelector<HTMLInputElement>(`input[aria-label="${etiqueta}"]`)!;
+    expect(casilla('Gestionar roles y permisos para ADMIN').disabled).toBe(true);
+
+    casilla('Gestionar cuentas para ANALISTA').click();
+    const peticion = http.expectOne({ method: 'PUT', url: `${api}/roles/3/permisos` });
+    expect(peticion.request.body).toEqual({ permisos: ['REPORTES_VER', 'USUARIOS_GESTIONAR'] });
+    peticion.flush({
+      id: 3,
+      nombre: 'ANALISTA',
+      descripcion: 'Ve reportes',
+      estado: 'ACTIVO',
+      permisos: ['REPORTES_VER', 'USUARIOS_GESTIONAR'],
+    });
+    await fixture.whenStable();
+    expect(casilla('Gestionar cuentas para ANALISTA').checked).toBe(true);
+  });
 
   it('should show a locked account and unlock it', async () => {
     const usuario = {

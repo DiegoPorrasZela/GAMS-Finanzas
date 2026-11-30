@@ -22,6 +22,8 @@ export class NavegacionMovil {
 
   protected readonly usuario = this.auth.usuario;
   protected readonly esAdmin = this.auth.esAdmin;
+  protected readonly puedeAdministrar = this.auth.puedeAdministrar;
+  protected readonly puedeVerReportes = this.auth.puedeVerReportes;
   protected readonly menuAbierto = signal(false);
 
   constructor() {

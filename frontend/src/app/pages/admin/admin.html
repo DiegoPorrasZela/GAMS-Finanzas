@@ -1,298 +1,390 @@
 <section>
   <h1 class="text-3xl font-bold text-gray-900">Administración</h1>
-  <p class="text-gray-500">Gestiona las categorías disponibles y las cuentas de usuario.</p>
+  <p class="text-gray-500">
+    Gestiona las categorías, las cuentas de usuario y lo que puede hacer cada rol.
+  </p>
 </section>
 
 <!-- grid-cols-1: en celular, una columna del ancho de la pantalla (sin esto se estira con los textos largos) -->
 <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
   <!-- Categorías -->
-  <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
-    <div class="border-b border-gray-200 px-6 py-4">
-      <h2 class="text-lg font-semibold text-gray-900">Categorías</h2>
-    </div>
-
-    <form
-      [formGroup]="formulario"
-      (ngSubmit)="guardarCategoria()"
-      novalidate
-      class="space-y-4 border-b border-gray-200 p-4"
-    >
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <!-- Vista previa: así se verá en las listas -->
-        @let previa = vistaPrevia();
-        <app-icono-categoria
-          [icono]="previa.icono ?? 'etiqueta'"
-          [color]="previa.color ?? 'gris'"
-          class="hidden sm:inline-flex"
-        />
-        <div class="flex-1">
-          <label for="nombre-categoria" class="sr-only">Nombre de la categoría</label>
-          <input
-            id="nombre-categoria"
-            type="text"
-            formControlName="nombre"
-            placeholder="Nombre de la categoría"
-            class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
-            [class.border-red-500!]="tieneErrorNombre()"
-          />
-          @if (tieneErrorNombre()) {
-            <p class="mt-1 text-xs text-red-600">Escribe un nombre (máx. 50 caracteres).</p>
-          }
-        </div>
-        <label for="tipo-categoria" class="sr-only">Tipo</label>
-        <select
-          id="tipo-categoria"
-          formControlName="tipo"
-          class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
-        >
-          <option value="gasto">Gasto</option>
-          <option value="ingreso">Ingreso</option>
-        </select>
+  @if (gestionaCategorias) {
+    <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div class="border-b border-gray-200 px-6 py-4">
+        <h2 class="text-lg font-semibold text-gray-900">Categorías</h2>
       </div>
 
-      <!-- Ícono -->
-      <fieldset>
-        <legend class="text-xs font-medium text-gray-600">Ícono</legend>
-        <div class="mt-1.5 grid grid-cols-8 gap-1 sm:grid-cols-12">
-          @for (icono of iconos; track icono.clave) {
-            <label [title]="icono.nombre" class="cursor-pointer">
-              <input
-                type="radio"
-                formControlName="icono"
-                [value]="icono.clave"
-                [attr.aria-label]="icono.nombre"
-                class="peer sr-only"
-              />
-              <span
-                class="flex aspect-square items-center justify-center rounded-md border border-transparent text-gray-500 transition-colors hover:bg-gray-100 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:text-green-700 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500"
-              >
-                <app-icono [nombre]="icono.clave" class="size-5" />
-              </span>
-            </label>
-          }
-        </div>
-      </fieldset>
-
-      <!-- Color -->
-      <fieldset>
-        <legend class="text-xs font-medium text-gray-600">Color</legend>
-        <div class="mt-1.5 flex flex-wrap gap-2">
-          @for (color of colores; track color.clave) {
-            <label [title]="color.nombre" class="cursor-pointer">
-              <input
-                type="radio"
-                formControlName="color"
-                [value]="color.clave"
-                [attr.aria-label]="color.nombre"
-                class="peer sr-only"
-              />
-              <span
-                class="block size-7 rounded-full ring-offset-2 transition peer-checked:ring-2 peer-checked:ring-gray-900 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500"
-                [class]="color.muestra"
-              ></span>
-            </label>
-          }
-        </div>
-      </fieldset>
-
-      <div class="flex gap-2">
-        <button
-          type="submit"
-          [disabled]="guardando()"
-          class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700 disabled:opacity-70"
-        >
-          {{ editando() ? 'Guardar' : 'Agregar' }}
-        </button>
-        @if (editando()) {
-          <button
-            type="button"
-            (click)="cancelarEdicion()"
-            class="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+      <form
+        [formGroup]="formulario"
+        (ngSubmit)="guardarCategoria()"
+        novalidate
+        class="space-y-4 border-b border-gray-200 p-4"
+      >
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <!-- Vista previa: así se verá en las listas -->
+          @let previa = vistaPrevia();
+          <app-icono-categoria
+            [icono]="previa.icono ?? 'etiqueta'"
+            [color]="previa.color ?? 'gris'"
+            class="hidden sm:inline-flex"
+          />
+          <div class="flex-1">
+            <label for="nombre-categoria" class="sr-only">Nombre de la categoría</label>
+            <input
+              id="nombre-categoria"
+              type="text"
+              formControlName="nombre"
+              placeholder="Nombre de la categoría"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+              [class.border-red-500!]="tieneErrorNombre()"
+            />
+            @if (tieneErrorNombre()) {
+              <p class="mt-1 text-xs text-red-600">Escribe un nombre (máx. 50 caracteres).</p>
+            }
+          </div>
+          <label for="tipo-categoria" class="sr-only">Tipo</label>
+          <select
+            id="tipo-categoria"
+            formControlName="tipo"
+            class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
           >
-            Cancelar
+            <option value="gasto">Gasto</option>
+            <option value="ingreso">Ingreso</option>
+          </select>
+        </div>
+
+        <!-- Ícono -->
+        <fieldset>
+          <legend class="text-xs font-medium text-gray-600">Ícono</legend>
+          <div class="mt-1.5 grid grid-cols-8 gap-1 sm:grid-cols-12">
+            @for (icono of iconos; track icono.clave) {
+              <label [title]="icono.nombre" class="cursor-pointer">
+                <input
+                  type="radio"
+                  formControlName="icono"
+                  [value]="icono.clave"
+                  [attr.aria-label]="icono.nombre"
+                  class="peer sr-only"
+                />
+                <span
+                  class="flex aspect-square items-center justify-center rounded-md border border-transparent text-gray-500 transition-colors hover:bg-gray-100 peer-checked:border-green-500 peer-checked:bg-green-50 peer-checked:text-green-700 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500"
+                >
+                  <app-icono [nombre]="icono.clave" class="size-5" />
+                </span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <!-- Color -->
+        <fieldset>
+          <legend class="text-xs font-medium text-gray-600">Color</legend>
+          <div class="mt-1.5 flex flex-wrap gap-2">
+            @for (color of colores; track color.clave) {
+              <label [title]="color.nombre" class="cursor-pointer">
+                <input
+                  type="radio"
+                  formControlName="color"
+                  [value]="color.clave"
+                  [attr.aria-label]="color.nombre"
+                  class="peer sr-only"
+                />
+                <span
+                  class="block size-7 rounded-full ring-offset-2 transition peer-checked:ring-2 peer-checked:ring-gray-900 peer-focus-visible:ring-2 peer-focus-visible:ring-green-500"
+                  [class]="color.muestra"
+                ></span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <div class="flex gap-2">
+          <button
+            type="submit"
+            [disabled]="guardando()"
+            class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700 disabled:opacity-70"
+          >
+            {{ editando() ? 'Guardar' : 'Agregar' }}
           </button>
+          @if (editando()) {
+            <button
+              type="button"
+              (click)="cancelarEdicion()"
+              class="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+
+      <div class="grid grid-cols-1 gap-6 p-4 sm:grid-cols-2">
+        @for (grupo of grupos(); track grupo.titulo) {
+          <div>
+            <h3 class="text-sm font-semibold tracking-wide text-gray-500 uppercase">
+              {{ grupo.titulo }}
+            </h3>
+            <ul class="mt-2 divide-y divide-gray-100">
+              @for (categoria of grupo.lista; track categoria.id) {
+                <!-- flex-wrap: si no entran el nombre y los botones, los botones bajan a otra línea -->
+                <li
+                  class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2"
+                  [class.text-green-700]="editando()?.id === categoria.id"
+                >
+                  <span
+                    class="flex min-w-0 flex-1 basis-40 items-center gap-2"
+                    [class.opacity-50]="categoria.estado === 'INACTIVO'"
+                  >
+                    <app-icono-categoria
+                      [icono]="categoria.icono"
+                      [color]="categoria.color"
+                      tamano="chico"
+                    />
+                    <span class="truncate text-gray-900">{{ categoria.nombre }}</span>
+                    @if (categoria.estado === 'INACTIVO') {
+                      <span
+                        class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600"
+                        title="No se ofrece para movimientos nuevos; los que ya la usan la conservan"
+                        >Inactiva</span
+                      >
+                    }
+                  </span>
+                  <span class="ml-auto flex shrink-0 gap-2 text-sm">
+                    @if (esDelSistema(categoria)) {
+                      <span
+                        class="text-xs text-gray-500"
+                        title="Sostiene reglas de la aplicación (saldo inicial y ahorros)"
+                        >Del sistema</span
+                      >
+                    } @else {
+                      <button
+                        type="button"
+                        (click)="editarCategoria(categoria)"
+                        class="font-medium text-gray-500 hover:text-green-700"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        (click)="alternarEstado(categoria)"
+                        class="font-medium text-gray-500 hover:text-gray-900"
+                      >
+                        {{ categoria.estado === 'ACTIVO' ? 'Desactivar' : 'Activar' }}
+                      </button>
+                      <button
+                        type="button"
+                        (click)="eliminarCategoria(categoria)"
+                        class="font-medium text-gray-500 hover:text-red-600"
+                      >
+                        Eliminar
+                      </button>
+                    }
+                  </span>
+                </li>
+              } @empty {
+                <li class="py-2 text-sm text-gray-500">Sin categorías</li>
+              }
+            </ul>
+          </div>
         }
       </div>
-    </form>
-
-    <div class="grid grid-cols-1 gap-6 p-4 sm:grid-cols-2">
-      @for (grupo of grupos(); track grupo.titulo) {
-        <div>
-          <h3 class="text-sm font-semibold tracking-wide text-gray-500 uppercase">
-            {{ grupo.titulo }}
-          </h3>
-          <ul class="mt-2 divide-y divide-gray-100">
-            @for (categoria of grupo.lista; track categoria.id) {
-              <!-- flex-wrap: si no entran el nombre y los botones, los botones bajan a otra línea -->
-              <li
-                class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2"
-                [class.text-green-700]="editando()?.id === categoria.id"
-              >
-                <span
-                  class="flex min-w-0 flex-1 basis-40 items-center gap-2"
-                  [class.opacity-50]="categoria.estado === 'INACTIVO'"
-                >
-                  <app-icono-categoria
-                    [icono]="categoria.icono"
-                    [color]="categoria.color"
-                    tamano="chico"
-                  />
-                  <span class="truncate text-gray-900">{{ categoria.nombre }}</span>
-                  @if (categoria.estado === 'INACTIVO') {
-                    <span
-                      class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600"
-                      title="No se ofrece para movimientos nuevos; los que ya la usan la conservan"
-                      >Inactiva</span
-                    >
-                  }
-                </span>
-                <span class="ml-auto flex shrink-0 gap-2 text-sm">
-                  @if (esDelSistema(categoria)) {
-                    <span
-                      class="text-xs text-gray-500"
-                      title="Sostiene reglas de la aplicación (saldo inicial y ahorros)"
-                      >Del sistema</span
-                    >
-                  } @else {
-                    <button
-                      type="button"
-                      (click)="editarCategoria(categoria)"
-                      class="font-medium text-gray-500 hover:text-green-700"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      (click)="alternarEstado(categoria)"
-                      class="font-medium text-gray-500 hover:text-gray-900"
-                    >
-                      {{ categoria.estado === 'ACTIVO' ? 'Desactivar' : 'Activar' }}
-                    </button>
-                    <button
-                      type="button"
-                      (click)="eliminarCategoria(categoria)"
-                      class="font-medium text-gray-500 hover:text-red-600"
-                    >
-                      Eliminar
-                    </button>
-                  }
-                </span>
-              </li>
-            } @empty {
-              <li class="py-2 text-sm text-gray-500">Sin categorías</li>
-            }
-          </ul>
-        </div>
-      }
-    </div>
-  </section>
+    </section>
+  }
 
   <!-- Usuarios -->
-  <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
-    <div class="border-b border-gray-200 px-6 py-4">
-      <h2 class="text-lg font-semibold text-gray-900">Usuarios</h2>
-    </div>
-    <ul class="divide-y divide-gray-100">
-      @for (usuario of usuarios(); track usuario.id) {
-        @let inactiva = usuario.estado === 'INACTIVO';
-        <li class="px-6 py-4" [class.bg-gray-50]="inactiva">
-          <div class="flex items-start gap-3">
-            <div class="min-w-0 flex-1" [class.opacity-60]="inactiva">
-              <p class="truncate font-medium text-gray-900">
-                {{ usuario.nombre }}
-                @if (usuario.id === idActual()) {
-                  <span class="text-sm font-normal text-gray-500">(tú)</span>
-                }
-              </p>
-              <p class="truncate text-sm text-gray-500">
-                @if (usuario.nombreUsuario) {
-                  <span class="font-medium text-gray-700">{{ usuario.nombreUsuario }}</span> ·
-                }
-                {{ usuario.email }}
-              </p>
-              <!-- Estado de la cuenta (debajo del correo: así no le quita espacio al nombre en el celular) -->
-              @if (inactiva) {
-                <p class="mt-1">
-                  <span class="rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700"
-                    >Desactivada</span
-                  >
+  @if (gestionaUsuarios) {
+    <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div class="border-b border-gray-200 px-6 py-4">
+        <h2 class="text-lg font-semibold text-gray-900">Usuarios</h2>
+      </div>
+      <ul class="divide-y divide-gray-100">
+        @for (usuario of usuarios(); track usuario.id) {
+          @let inactiva = usuario.estado === 'INACTIVO';
+          <li class="px-6 py-4" [class.bg-gray-50]="inactiva">
+            <div class="flex items-start gap-3">
+              <div class="min-w-0 flex-1" [class.opacity-60]="inactiva">
+                <p class="truncate font-medium text-gray-900">
+                  {{ usuario.nombre }}
+                  @if (usuario.id === idActual()) {
+                    <span class="text-sm font-normal text-gray-500">(tú)</span>
+                  }
                 </p>
-              } @else if (usuario.bloqueado) {
-                <p class="mt-1">
-                  <span
-                    class="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
-                    title="Por contraseñas equivocadas seguidas; se libera sola a esa hora"
+                <p class="truncate text-sm text-gray-500">
+                  @if (usuario.nombreUsuario) {
+                    <span class="font-medium text-gray-700">{{ usuario.nombreUsuario }}</span> ·
+                  }
+                  {{ usuario.email }}
+                </p>
+                <!-- Estado de la cuenta (debajo del correo: así no le quita espacio al nombre en el celular) -->
+                @if (inactiva) {
+                  <p class="mt-1">
+                    <span class="rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700"
+                      >Desactivada</span
+                    >
+                  </p>
+                } @else if (usuario.bloqueado) {
+                  <p class="mt-1">
+                    <span
+                      class="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+                      title="Por contraseñas equivocadas seguidas; se libera sola a esa hora"
+                    >
+                      Bloqueada hasta las {{ usuario.bloqueadoHasta | date: 'HH:mm' }}
+                    </span>
+                  </p>
+                }
+                <p class="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500">
+                  <span class="whitespace-nowrap"
+                    >Registrado el {{ usuario.fechaCreacion | date: 'dd/MM/yyyy' }}</span
                   >
-                    Bloqueada hasta las {{ usuario.bloqueadoHasta | date: 'HH:mm' }}
+                  <span class="whitespace-nowrap">
+                    Último acceso:
+                    {{
+                      usuario.ultimoAcceso
+                        ? (usuario.ultimoAcceso | date: 'dd/MM/yyyy HH:mm')
+                        : 'nunca'
+                    }}
                   </span>
                 </p>
-              }
-              <p class="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500">
-                <span class="whitespace-nowrap"
-                  >Registrado el {{ usuario.fechaCreacion | date: 'dd/MM/yyyy' }}</span
+              </div>
+              <!-- Rol: a los demás se les puede cambiar; el propio solo se muestra -->
+              @if (usuario.id !== idActual() && roles().length > 0) {
+                <label class="sr-only" [for]="'rol-' + usuario.id"
+                  >Rol de {{ usuario.nombre }}</label
                 >
-                <span class="whitespace-nowrap">
-                  Último acceso:
-                  {{
-                    usuario.ultimoAcceso
-                      ? (usuario.ultimoAcceso | date: 'dd/MM/yyyy HH:mm')
-                      : 'nunca'
-                  }}
+                <select
+                  [id]="'rol-' + usuario.id"
+                  (change)="cambiarRol(usuario, $event)"
+                  class="shrink-0 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-semibold text-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+                >
+                  @for (rol of roles(); track rol.id) {
+                    <option [value]="rol.nombre" [selected]="rol.nombre === usuario.rol">
+                      {{ rol.nombre }}
+                    </option>
+                  }
+                </select>
+              } @else {
+                <span
+                  class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"
+                  [class]="
+                    usuario.rol === 'ADMIN' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'
+                  "
+                >
+                  {{ usuario.rol }}
                 </span>
-              </p>
+              }
             </div>
-            <span
-              class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"
-              [class]="
-                usuario.rol === 'ADMIN' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'
-              "
-            >
-              {{ usuario.rol }}
-            </span>
-          </div>
-          @if (usuario.id !== idActual()) {
-            <div class="mt-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-sm">
-              @if (usuario.bloqueado && !inactiva) {
+            @if (usuario.id !== idActual()) {
+              <div class="mt-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-sm">
+                @if (usuario.bloqueado && !inactiva) {
+                  <button
+                    type="button"
+                    (click)="desbloquearUsuario(usuario)"
+                    class="font-medium text-amber-700 hover:text-amber-900"
+                  >
+                    Desbloquear
+                  </button>
+                }
                 <button
                   type="button"
-                  (click)="desbloquearUsuario(usuario)"
-                  class="font-medium text-amber-700 hover:text-amber-900"
+                  (click)="alternarEstadoUsuario(usuario)"
+                  class="font-medium text-gray-500 hover:text-gray-900"
                 >
-                  Desbloquear
+                  {{ inactiva ? 'Reactivar' : 'Desactivar' }}
                 </button>
+                <button
+                  type="button"
+                  (click)="eliminarUsuario(usuario)"
+                  class="font-medium text-gray-500 hover:text-red-600"
+                >
+                  Eliminar
+                </button>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="px-6 py-8 text-center text-sm text-gray-500">
+            @switch (estadoUsuarios()) {
+              @case ('cargando') {
+                Cargando usuarios…
               }
-              <button
-                type="button"
-                (click)="alternarEstadoUsuario(usuario)"
-                class="font-medium text-gray-500 hover:text-gray-900"
-              >
-                {{ inactiva ? 'Reactivar' : 'Desactivar' }}
-              </button>
-              <button
-                type="button"
-                (click)="eliminarUsuario(usuario)"
-                class="font-medium text-gray-500 hover:text-red-600"
-              >
-                Eliminar
-              </button>
-            </div>
-          }
-        </li>
-      } @empty {
-        <li class="px-6 py-8 text-center text-sm text-gray-500">
-          @switch (estadoUsuarios()) {
-            @case ('cargando') {
-              Cargando usuarios…
+              @case ('error') {
+                No se pudieron cargar los usuarios. Recarga la página para intentarlo otra vez.
+              }
+              @default {
+                No hay usuarios.
+              }
             }
-            @case ('error') {
-              No se pudieron cargar los usuarios. Recarga la página para intentarlo otra vez.
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <!-- Roles y permisos: qué puede hacer cada rol -->
+  @if (gestionaRoles) {
+    <section class="rounded-xl border border-gray-200 bg-white shadow-sm lg:col-span-2">
+      <div class="border-b border-gray-200 px-6 py-4">
+        <h2 class="text-lg font-semibold text-gray-900">Roles y permisos</h2>
+        <p class="text-sm text-gray-500">
+          Marca qué puede hacer cada rol. Los cambios se aplican cuando esos usuarios vuelven a
+          iniciar sesión.
+        </p>
+      </div>
+      <!-- overflow-x-auto: si la tabla no entra en el celular, se desliza dentro de su tarjeta -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-200 text-left text-xs text-gray-500 uppercase">
+              <th scope="col" class="py-2 pr-2 pl-4 font-semibold sm:px-6">Permiso</th>
+              @for (rol of roles(); track rol.id) {
+                <th
+                  scope="col"
+                  class="px-1.5 py-2 text-center text-[11px] font-semibold sm:px-3 sm:text-xs"
+                  [title]="rol.descripcion ?? ''"
+                >
+                  {{ rol.nombre }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            @for (permiso of permisos(); track permiso.id) {
+              <tr>
+                <th scope="row" class="py-3 pr-2 pl-4 text-left font-normal sm:px-6">
+                  <span class="block font-medium text-gray-900">{{
+                    NOMBRE_PERMISO[permiso.nombre] ?? permiso.nombre
+                  }}</span>
+                  <span class="block text-xs text-gray-500">{{ permiso.descripcion }}</span>
+                </th>
+                @for (rol of roles(); track rol.id) {
+                  <td class="px-1.5 py-3 text-center sm:px-3">
+                    <input
+                      type="checkbox"
+                      class="size-4 accent-green-600 disabled:opacity-50"
+                      [checked]="tienePermiso(rol, permiso)"
+                      [disabled]="esFijo(rol, permiso) || guardandoRol() === rol.id"
+                      [title]="esFijo(rol, permiso) ? 'No se le puede quitar al ADMIN' : ''"
+                      [attr.aria-label]="
+                        (NOMBRE_PERMISO[permiso.nombre] ?? permiso.nombre) + ' para ' + rol.nombre
+                      "
+                      (change)="alternarPermiso(rol, permiso, $event)"
+                    />
+                  </td>
+                }
+              </tr>
             }
-            @default {
-              No hay usuarios.
-            }
-          }
-        </li>
-      }
-    </ul>
-  </section>
+          </tbody>
+        </table>
+      </div>
+      <!-- Qué es cada rol -->
+      <ul class="space-y-1 border-t border-gray-200 px-6 py-4 text-xs text-gray-500">
+        @for (rol of roles(); track rol.id) {
+          <li>
+            <span class="font-semibold text-gray-700">{{ rol.nombre }}:</span>
+            {{ rol.descripcion }}
+          </li>
+        }
+      </ul>
+    </section>
+  }
 </div>

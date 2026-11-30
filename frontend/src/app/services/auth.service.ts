@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Usuario } from '../models/finanzas.models';
+import { Permiso, Usuario } from '../models/finanzas.models';
 
 // Respuesta del backend al iniciar sesión o registrarse
 interface Sesion {
@@ -24,6 +24,28 @@ export class AuthService {
   readonly usuario = computed(() => this.sesion()?.usuario ?? null);
   readonly token = computed(() => this.sesion()?.token ?? null);
   readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMIN');
+
+  // ---- Permisos del rol (qué pantallas se muestran) ----
+  private readonly permisos = computed(() => new Set<Permiso>(this.usuario()?.permisos ?? []));
+  readonly puedeFinanzas = computed(() => this.permisos().has('FINANZAS_PROPIAS'));
+  readonly puedeVerReportes = computed(() => this.permisos().has('REPORTES_VER'));
+  readonly puedeAdministrar = computed(() =>
+    (['CATEGORIAS_GESTIONAR', 'USUARIOS_GESTIONAR', 'ROLES_GESTIONAR'] as const).some((p) =>
+      this.permisos().has(p),
+    ),
+  );
+
+  tiene(permiso: Permiso): boolean {
+    return this.permisos().has(permiso);
+  }
+
+  // A dónde ir después de iniciar sesión (o si entra a una pantalla que su rol no permite)
+  rutaInicial(): string {
+    if (this.puedeFinanzas()) return '/';
+    if (this.puedeVerReportes()) return '/reportes';
+    if (this.puedeAdministrar()) return '/admin';
+    return '/acerca';
+  }
 
   // "usuario" puede ser el nombre de usuario o el correo (el backend acepta los dos)
   login(usuario: string, password: string): Observable<Usuario> {
@@ -94,6 +116,8 @@ function leerSesionGuardada(): Sesion | null {
     const texto = localStorage.getItem(CLAVE);
     if (!texto) return null;
     const sesion: Sesion = JSON.parse(texto);
+    // Una sesión guardada por la versión anterior no trae los permisos: hay que volver a iniciar sesión
+    if (!Array.isArray(sesion.usuario?.permisos)) return null;
     return estaVencida(sesion) ? null : sesion;
   } catch {
     return null;

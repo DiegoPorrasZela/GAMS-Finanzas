@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { EstadoRegistro, UsuarioAdmin } from '../models/finanzas.models';
+import { EstadoRegistro, Rol, UsuarioAdmin } from '../models/finanzas.models';
 
 // Gestión de usuarios (solo ADMIN)
 @Injectable({ providedIn: 'root' })
@@ -17,6 +17,11 @@ export class UsuariosService {
   // Desactivar: no puede entrar, pero su cuenta y sus datos se conservan
   cambiarEstado(id: number, estado: EstadoRegistro): Observable<UsuarioAdmin> {
     return this.http.put<UsuarioAdmin>(`${this.api}/${id}/estado`, { estado });
+  }
+
+  // Su sesión abierta se cierra, para que entre con los permisos del nuevo rol
+  cambiarRol(id: number, rol: Rol): Observable<UsuarioAdmin> {
+    return this.http.put<UsuarioAdmin>(`${this.api}/${id}/rol`, { rol });
   }
 
   // Quitar el bloqueo por contraseñas equivocadas antes de que venza

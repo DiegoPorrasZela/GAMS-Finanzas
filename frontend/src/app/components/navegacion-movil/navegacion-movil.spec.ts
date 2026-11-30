@@ -13,7 +13,24 @@ function iniciarSesion(rol: 'USUARIO' | 'ADMIN') {
     JSON.stringify({
       token: 'token-de-prueba',
       expiraEn: '2099-01-01T00:00:00Z',
-      usuario: { id: 1, nombre: 'Diego Porras', email: 'diego@gams.pe', rol },
+      usuario: {
+        id: 1,
+        nombre: 'Diego Porras',
+        email: 'diego@gams.pe',
+        rol,
+        // Los permisos de cada rol (como los envía el backend)
+        permisos:
+          rol === 'ADMIN'
+            ? [
+                'FINANZAS_PROPIAS',
+                'PERFIL_PROPIO',
+                'CATEGORIAS_GESTIONAR',
+                'USUARIOS_GESTIONAR',
+                'ROLES_GESTIONAR',
+                'REPORTES_VER',
+              ]
+            : ['FINANZAS_PROPIAS', 'PERFIL_PROPIO'],
+      },
     }),
   );
 }
@@ -66,11 +83,13 @@ describe('NavegacionMovil', () => {
     expect(hoja.textContent).toContain('DP'); // iniciales del avatar
     expect(hoja.textContent).toContain('diego@gams.pe');
     expect(hoja.textContent).toContain('Administración');
+    expect(hoja.textContent).toContain('Reportes');
   });
 
-  it('should hide the admin link for a regular user', async () => {
+  it('should hide the admin and reports links for a regular user', async () => {
     await crear('USUARIO');
     expect(barra.querySelector('dialog')!.textContent).not.toContain('Administración');
+    expect(barra.querySelector('dialog')!.textContent).not.toContain('Reportes');
   });
 
   it('should offer installing the app only when the browser allows it', async () => {

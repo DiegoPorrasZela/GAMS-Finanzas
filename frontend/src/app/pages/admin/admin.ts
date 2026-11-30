@@ -12,6 +12,11 @@ import {
 } from '../../components/icono-categoria/apariencia';
 import {
   Categoria,
+  NOMBRE_PERMISO,
+  PERMISOS_FIJOS_DEL_ADMIN,
+  PermisoInfo,
+  Rol,
+  RolConPermisos,
   TipoMovimiento,
   UsuarioAdmin,
   esCategoriaDelSistema,
@@ -20,10 +25,12 @@ import { AuthService } from '../../services/auth.service';
 import { CategoriasService } from '../../services/categorias.service';
 import { DialogoService } from '../../services/dialogo.service';
 import { mensajeDeError } from '../../services/errores';
+import { RolesService } from '../../services/roles.service';
 import { ToastService } from '../../services/toast.service';
 import { UsuariosService } from '../../services/usuarios.service';
 
-// Panel del administrador: CRUD de categorías y gestión de usuarios
+// Panel de administración. Cada sección aparece solo si el rol tiene su permiso:
+// categorías (CATEGORIAS_GESTIONAR), cuentas (USUARIOS_GESTIONAR) y roles y permisos (ROLES_GESTIONAR)
 @Component({
   imports: [ReactiveFormsModule, DatePipe, Icono, IconoCategoria],
   selector: 'app-admin',
@@ -32,7 +39,12 @@ import { UsuariosService } from '../../services/usuarios.service';
 export class Admin {
   private readonly categoriasService = inject(CategoriasService);
   private readonly usuariosService = inject(UsuariosService);
+  private readonly rolesService = inject(RolesService);
   private readonly auth = inject(AuthService);
+
+  protected readonly gestionaCategorias = this.auth.tiene('CATEGORIAS_GESTIONAR');
+  protected readonly gestionaUsuarios = this.auth.tiene('USUARIOS_GESTIONAR');
+  protected readonly gestionaRoles = this.auth.tiene('ROLES_GESTIONAR');
   private readonly dialogo = inject(DialogoService);
   private readonly fb = inject(NonNullableFormBuilder);
 
@@ -71,18 +83,39 @@ export class Admin {
   protected readonly usuarios = signal<UsuarioAdmin[]>([]);
   protected readonly estadoUsuarios = signal<'cargando' | 'listo' | 'error'>('cargando');
 
+  // ---- Roles y permisos ----
+  protected readonly roles = signal<RolConPermisos[]>([]);
+  protected readonly permisos = signal<PermisoInfo[]>([]);
+  protected readonly guardandoRol = signal<number | null>(null);
+  protected readonly NOMBRE_PERMISO = NOMBRE_PERMISO;
+
   constructor() {
-    this.categoriasService.cargar();
-    this.usuariosService.listar().subscribe({
-      next: (lista) => {
-        this.usuarios.set(lista);
-        this.estadoUsuarios.set('listo');
-      },
-      error: (e) => {
-        this.estadoUsuarios.set('error');
-        this.mostrar(mensajeDeError(e), true);
-      },
-    });
+    // Solo se pide lo que su rol puede ver (lo demás respondería 403)
+    if (this.gestionaCategorias) this.categoriasService.cargar();
+    if (this.gestionaUsuarios) {
+      this.usuariosService.listar().subscribe({
+        next: (lista) => {
+          this.usuarios.set(lista);
+          this.estadoUsuarios.set('listo');
+        },
+        error: (e) => {
+          this.estadoUsuarios.set('error');
+          this.mostrar(mensajeDeError(e), true);
+        },
+      });
+    }
+    if (this.gestionaUsuarios || this.gestionaRoles) {
+      this.rolesService.listar().subscribe({
+        next: (roles) => this.roles.set(roles),
+        error: (e) => this.mostrar(mensajeDeError(e), true),
+      });
+    }
+    if (this.gestionaRoles) {
+      this.rolesService.listarPermisos().subscribe({
+        next: (permisos) => this.permisos.set(permisos),
+        error: (e) => this.mostrar(mensajeDeError(e), true),
+      });
+    }
   }
 
   protected tieneErrorNombre(): boolean {
@@ -207,6 +240,68 @@ export class Admin {
         );
       },
       error: (e) => this.mostrar(mensajeDeError(e), true),
+    });
+  }
+
+  // ---- Cambiar el rol de una cuenta ----
+  protected async cambiarRol(usuario: UsuarioAdmin, evento: Event): Promise<void> {
+    const select = evento.target as HTMLSelectElement;
+    const nuevo = select.value as Rol;
+    const rol = this.roles().find((r) => r.nombre === nuevo);
+    const confirmado = await this.dialogo.confirmar({
+      tono: 'info',
+      titulo: `¿Cambiar el rol de ${usuario.nombre} a ${nuevo}?`,
+      mensaje: rol?.descripcion ?? '',
+      detalle:
+        'Si tiene una sesión abierta, se cerrará para que entre con los permisos del nuevo rol.',
+      confirmar: 'Cambiar rol',
+    });
+    if (!confirmado) {
+      select.value = usuario.rol; // vuelve a mostrar el rol que tenía
+      return;
+    }
+    this.usuariosService.cambiarRol(usuario.id, nuevo).subscribe({
+      next: (actualizado) => {
+        this.reemplazarUsuario(actualizado);
+        this.mostrar(`${usuario.nombre} ahora tiene el rol ${nuevo}.`);
+      },
+      error: (e) => {
+        select.value = usuario.rol;
+        this.mostrar(mensajeDeError(e), true);
+      },
+    });
+  }
+
+  // ---- Matriz de roles y permisos ----
+  protected tienePermiso(rol: RolConPermisos, permiso: PermisoInfo): boolean {
+    return rol.permisos.includes(permiso.nombre);
+  }
+
+  // El backend no deja quitarle al ADMIN la gestión de cuentas ni de roles
+  protected esFijo(rol: RolConPermisos, permiso: PermisoInfo): boolean {
+    return rol.nombre === 'ADMIN' && PERMISOS_FIJOS_DEL_ADMIN.includes(permiso.nombre);
+  }
+
+  protected alternarPermiso(rol: RolConPermisos, permiso: PermisoInfo, evento: Event): void {
+    const casilla = evento.target as HTMLInputElement;
+    const nuevos = casilla.checked
+      ? [...rol.permisos, permiso.nombre]
+      : rol.permisos.filter((p) => p !== permiso.nombre);
+    this.guardandoRol.set(rol.id);
+    this.rolesService.cambiarPermisos(rol.id, nuevos).subscribe({
+      next: (actualizado) => {
+        this.guardandoRol.set(null);
+        this.roles.update((lista) => lista.map((r) => (r.id === actualizado.id ? actualizado : r)));
+        this.mostrar(
+          `${rol.nombre} ${casilla.checked ? 'ahora puede' : 'ya no puede'}: ${NOMBRE_PERMISO[permiso.nombre].toLowerCase()}. ` +
+            'Se aplica cuando esos usuarios vuelvan a iniciar sesión.',
+        );
+      },
+      error: (e) => {
+        this.guardandoRol.set(null);
+        casilla.checked = !casilla.checked;
+        this.mostrar(mensajeDeError(e), true);
+      },
     });
   }
 

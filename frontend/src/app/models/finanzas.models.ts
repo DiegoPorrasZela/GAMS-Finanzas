@@ -130,7 +130,47 @@ export interface DatosMeta {
   fechaLimite: string | null;
 }
 
-export type Rol = 'ADMIN' | 'USUARIO';
+export type Rol = 'ADMIN' | 'USUARIO' | 'ANALISTA';
+
+// Lo que permite hacer un rol (tablas permiso y rol_permiso del backend)
+export type Permiso =
+  | 'FINANZAS_PROPIAS'
+  | 'PERFIL_PROPIO'
+  | 'CATEGORIAS_GESTIONAR'
+  | 'USUARIOS_GESTIONAR'
+  | 'ROLES_GESTIONAR'
+  | 'REPORTES_VER';
+
+// Nombre corto de cada permiso para las pantallas (el backend envía además una descripción)
+export const NOMBRE_PERMISO: Record<Permiso, string> = {
+  FINANZAS_PROPIAS: 'Sus finanzas',
+  PERFIL_PROPIO: 'Su perfil',
+  CATEGORIAS_GESTIONAR: 'Gestionar categorías',
+  USUARIOS_GESTIONAR: 'Gestionar cuentas',
+  ROLES_GESTIONAR: 'Gestionar roles y permisos',
+  REPORTES_VER: 'Ver reportes',
+};
+
+// Permisos que el backend no deja quitarle al ADMIN (nadie podría volver a administrar la app)
+export const PERMISOS_FIJOS_DEL_ADMIN: readonly Permiso[] = [
+  'USUARIOS_GESTIONAR',
+  'ROLES_GESTIONAR',
+];
+
+export interface RolConPermisos {
+  id: number;
+  nombre: Rol;
+  descripcion: string | null;
+  estado: EstadoRegistro;
+  permisos: Permiso[];
+}
+
+export interface PermisoInfo {
+  id: number;
+  nombre: Permiso;
+  descripcion: string;
+  estado: EstadoRegistro;
+}
 
 export interface Usuario {
   id: number;
@@ -139,6 +179,8 @@ export interface Usuario {
   nombreUsuario?: string | null;
   email: string;
   rol: Rol;
+  // Los permisos de su rol: deciden qué pantallas se muestran (la seguridad real la aplica el backend)
+  permisos?: Permiso[];
 }
 
 // Usuario tal como lo ve el administrador: con el estado de su cuenta y su actividad

@@ -37,10 +37,13 @@ export class App {
 
   protected readonly usuario = this.auth.usuario;
   protected readonly esAdmin = this.auth.esAdmin;
+  protected readonly puedeFinanzas = this.auth.puedeFinanzas;
+  // La barra de pestañas del celular es para las finanzas: un ANALISTA usa el menú de arriba
+  protected readonly conBarraInferior = computed(() => !!this.usuario() && this.puedeFinanzas());
 
   // Los enlaces cambian según haya sesión y según el rol
   protected readonly enlaces = computed<Enlace[]>(() => {
-    const privados: Enlace[] = this.usuario()
+    const privados: Enlace[] = this.puedeFinanzas()
       ? [
           { ruta: '/', texto: 'Inicio', exacto: true },
           { ruta: '/movimientos', texto: 'Movimientos', exacto: false },
@@ -51,10 +54,13 @@ export class App {
       { ruta: '/tipo-cambio', texto: 'Tipo de cambio', exacto: false },
       { ruta: '/acerca', texto: 'Acerca', exacto: false },
     ];
-    const admin: Enlace[] = this.esAdmin()
+    const reportes: Enlace[] = this.auth.puedeVerReportes()
+      ? [{ ruta: '/reportes', texto: 'Reportes', exacto: false }]
+      : [];
+    const admin: Enlace[] = this.auth.puedeAdministrar()
       ? [{ ruta: '/admin', texto: 'Admin', exacto: false }]
       : [];
-    return [...privados, ...publicos, ...admin];
+    return [...privados, ...reportes, ...publicos, ...admin];
   });
 
   private readonly registroRapido = inject(RegistroRapidoService);
