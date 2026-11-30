@@ -46,7 +46,12 @@
     </div>
 
     <div>
-      <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+      <div class="flex items-baseline justify-between gap-3">
+        <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+        <a routerLink="/recuperar" class="text-xs font-medium text-green-600 hover:text-green-700"
+          >¿Olvidaste tu contraseña?</a
+        >
+      </div>
       <div class="relative mt-1">
         <input
           id="password"

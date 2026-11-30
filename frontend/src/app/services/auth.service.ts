@@ -71,6 +71,16 @@ export class AuthService {
     );
   }
 
+  // "¿Olvidaste tu contraseña?": el backend responde igual exista o no la cuenta
+  recuperar(usuario: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/recuperar`, { usuario });
+  }
+
+  // Contraseña nueva con el código del enlace que llegó por correo
+  restablecer(token: string, password: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/restablecer`, { token, password });
+  }
+
   // Tareas que deben terminar mientras el token sigue vigente (patrón Observer).
   // Ej.: MovimientosService envía las eliminaciones que esperaban el "Deshacer".
   private readonly antesDeCerrar: Array<() => void> = [];

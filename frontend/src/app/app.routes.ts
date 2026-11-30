@@ -23,6 +23,19 @@ export const routes: Routes = [
     title: 'Crear cuenta | GAMS Finanzas',
   },
 
+  {
+    path: 'recuperar',
+    loadComponent: () => import('./pages/recuperar/recuperar').then((m) => m.Recuperar),
+    canActivate: [invitadoGuard],
+    title: 'Recuperar contraseña | GAMS Finanzas',
+  },
+  {
+    // Desde el enlace del correo. Sin guard: aunque tenga una sesión abierta, puede cambiarla
+    path: 'restablecer',
+    loadComponent: () => import('./pages/restablecer/restablecer').then((m) => m.Restablecer),
+    title: 'Nueva contraseña | GAMS Finanzas',
+  },
+
   // Requieren sesión
   {
     path: '',
