@@ -5,11 +5,31 @@ tu saldo al instante y consulta el tipo de cambio. Proyecto del curso **Desarrol
 Tecnológica del Perú (UTP).
 
 - **Backend (API REST):** <https://github.com/DiegoPorrasZela/GAMS-Finanzas-backend>
-- **Cuenta de prueba:** usuario `demo`, contraseña `demo123`
+- **Cuenta de prueba:** usuario `demo`, contraseña `demo123` (es compartida: no se le puede cambiar el usuario
+  ni la contraseña, ni eliminar)
+- **Usuarios de demostración:** 30 cuentas ficticias con correos `@demo.gams.pe` y 6 meses de movimientos, para
+  que el panel de reportes tenga datos (ver "Usuarios de demostración" en el README del backend)
 
 ## Funcionalidades
 
-- **Cuentas de usuario:** registro, inicio y cierre de sesión. La sesión dura 8 horas (token JWT).
+- **Cuentas de usuario:** registro con nombres, apellidos, nombre de usuario y correo (la app sugiere el usuario
+  a partir del correo). Se inicia sesión con el **nombre de usuario** (o el correo). La sesión dura 8 horas
+  (token JWT). Con 5 contraseñas equivocadas seguidas la cuenta se bloquea 15 minutos.
+- **¿Olvidaste tu contraseña?:** llega por correo un enlace de un solo uso que vence en 30 minutos; el código
+  del enlace se quita de la barra de direcciones apenas se abre. La respuesta es la misma exista o no la cuenta.
+  Al cambiar o recuperar la contraseña se cierran las sesiones abiertas en otros equipos y llega un aviso por
+  correo.
+- **Mi perfil:** nombres y apellidos, y de forma opcional sexo, estado civil, fecha de nacimiento y ubicación
+  (departamento → provincia → distrito, con el ubigeo oficial del INEI). También se cambia el nombre de usuario
+  y la contraseña.
+- **Privacidad (Ley N.° 29733):** página pública con la política de privacidad; para registrarse hay que
+  aceptarla, y a las cuentas que no la aceptaron se les pide antes de seguir. En Mi perfil: **descargar mis
+  datos** (un JSON con todo lo que la app guarda de la persona) y **eliminar mi cuenta** (pide la contraseña).
+- **Reportes del negocio** (ADMIN y ANALISTA): usuarios nuevos y activos por mes, embudo de activación, uso de
+  cada función, retención; ingresos, gastos, ahorro, categorías, presupuestos y metas cumplidos, días de la
+  semana y pagos en otras monedas; gasto y ahorro por región, sexo y edad. Con filtro de meses, gráficos
+  accesibles (leyenda, teclado y vista de tabla) y una explicación de cada indicador. **Solo datos agregados:**
+  los grupos de menos de 5 personas no se muestran.
 - **Inicio (resumen del mes):** saldo total, ingresos y gastos del mes elegido, gastos por categoría ("¿en qué
   se va tu dinero?"), últimos movimientos y un gráfico de **ingresos contra gastos de los últimos 6 meses**
   (con detalle al pasar el mouse o con el teclado, y la opción "Ver como tabla").
@@ -44,7 +64,9 @@ Tecnológica del Perú (UTP).
 - **Saldo inicial:** desde Inicio se registra una sola vez el dinero con el que se empieza.
 - **Tipo de cambio:** conversión entre más de 160 monedas con historial y gráfico, usando la API pública
   [Frankfurter](https://frankfurter.dev).
-- **Administración** (solo rol ADMIN): crear, editar y eliminar categorías, y gestionar las cuentas de usuario.
+- **Administración** (según los permisos del rol): categorías (crear, editar, activar o desactivar,
+  eliminar), cuentas de usuario (rol, desactivar, desbloquear, eliminar, último acceso y si aceptó la política) y
+  la matriz de **roles y permisos** (qué puede hacer cada rol).
 
 ## Tecnologías
 
@@ -78,10 +100,11 @@ frontend/src/
 ├── app/
 │   ├── components/     Componentes reutilizables: barra inferior del celular, registro rápido, diálogos,
 │   │                   notificaciones (toasts), logo y gráficos
-│   ├── guards/         Protegen las rutas según la sesión y el rol
+│   ├── guards/         Protegen las rutas según la sesión, los permisos del rol y la política aceptada
 │   ├── interceptors/   Agregan el token JWT a cada petición al backend
-│   ├── models/         Tipos de datos (Movimiento, Categoria, Usuario)
-│   ├── pages/          Pantallas: inicio, movimientos, metas, tipo-cambio, admin, login, registro, acerca
+│   ├── models/         Tipos de datos (Movimiento, Categoria, Usuario, Perfil, reportes...)
+│   ├── pages/          Pantallas: inicio, movimientos, metas, perfil, reportes, admin, privacidad,
+│   │                   login, registro, recuperar, restablecer, tipo-cambio, acerca
 │   ├── services/       Comunicación con el API y estado de la sesión
 │   └── utils/          Ayudas para fechas, formato de montos y exportación a CSV
 └── environments/       URL del API en desarrollo y en producción
@@ -91,13 +114,18 @@ frontend/src/
 
 | Ruta | Acceso |
 |---|---|
-| `/login`, `/registro` | Solo sin sesión |
-| `/` (Inicio), `/movimientos`, `/metas` | Con sesión |
-| `/admin` | Solo ADMIN |
-| `/tipo-cambio`, `/acerca` | Público |
+| `/login`, `/registro`, `/recuperar` | Solo sin sesión |
+| `/restablecer` | Desde el enlace del correo |
+| `/` (Inicio), `/movimientos`, `/metas` | Permiso `FINANZAS_PROPIAS` (USUARIO y ADMIN) |
+| `/perfil` | Permiso `PERFIL_PROPIO` |
+| `/reportes` | Permiso `REPORTES_VER` (ANALISTA y ADMIN); es la pantalla de inicio del ANALISTA |
+| `/admin` | Algún permiso de administración (categorías, usuarios o roles) |
+| `/privacidad`, `/tipo-cambio`, `/acerca` | Público |
 
-Los guards solo mejoran la experiencia (no muestran pantallas que no corresponden). La seguridad real está
-en el backend, que rechaza cualquier petición sin permiso aunque alguien salte el frontend.
+Todas las rutas con sesión piden además haber aceptado la política de privacidad vigente (`politicaGuard`).
+Los permisos de cada rol llegan en la sesión, y el menú solo muestra lo que el rol puede usar. Los guards solo
+mejoran la experiencia: la seguridad real está en el backend, que rechaza cualquier petición sin permiso aunque
+alguien salte el frontend.
 
 ### Patrones de diseño
 
@@ -106,7 +134,7 @@ en el backend, que rechaza cualquier petición sin permiso aunque alguien salte 
 | Singleton + inyección de dependencias | Servicios con `providedIn: 'root'` e `inject()` | Una sola instancia compartida por toda la app |
 | Observer | `signal`/`computed` y Observables de RxJS | La pantalla se actualiza sola cuando cambian los datos |
 | Chain of Responsibility | `interceptors/auth.interceptor.ts` | Cada petición pasa por el interceptor: agrega el token y maneja la sesión vencida (401) |
-| Guard | `guards/auth.guards.ts` | Decidir si se puede entrar a una ruta |
+| Guard | `guards/auth.guards.ts` (`autenticadoGuard`, `permisoGuard`, `politicaGuard`) | Decidir si se puede entrar a una ruta |
 | Adapter | Funciones `desdeApi()` de los servicios | Convertir el formato del API (`INGRESO`) al de la app (`ingreso`) |
 | Mediator | `DialogoService` + `<app-dialogo>` | Cualquier página pide una confirmación (`await dialogo.confirmar(...)`) sin conocer al componente que la dibuja |
 | Command (con deshacer) | `MovimientosService.eliminarConDeshacer()` | La eliminación queda como una orden pendiente que se ejecuta a los 5 s o se cancela con "Deshacer" |
