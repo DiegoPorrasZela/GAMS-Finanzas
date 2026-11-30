@@ -52,6 +52,12 @@ export const routes: Routes = [
     title: 'Administración | GAMS Finanzas',
   },
   {
+    path: 'perfil',
+    loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil),
+    canActivate: [autenticadoGuard, permisoGuard('PERFIL_PROPIO')],
+    title: 'Mi perfil | GAMS Finanzas',
+  },
+  {
     path: 'reportes',
     loadComponent: () => import('./pages/reportes/reportes').then((m) => m.Reportes),
     canActivate: [autenticadoGuard, permisoGuard('REPORTES_VER')],

@@ -30,12 +30,17 @@ describe('Registro', () => {
 
   it('should suggest a username from the email, without accents', () => {
     escribir('email', 'José.Ñúñez@correo.pe');
-    pagina.querySelector('#email')!.dispatchEvent(new Event('blur'));
-    expect(pagina.querySelector<HTMLInputElement>('#nombre-usuario')!.value).toBe('jose.nunez');
+    const usuario = pagina.querySelector<HTMLInputElement>('#nombre-usuario')!;
+    usuario.dispatchEvent(new FocusEvent('focus'));
+    expect(usuario.value).toBe('jose.nunez');
+    // Queda seleccionada: si escribe, la reemplaza (no se pega al final)
+    expect(usuario.selectionStart).toBe(0);
+    expect(usuario.selectionEnd).toBe('jose.nunez'.length);
   });
 
-  it('should send the chosen username in lowercase', () => {
-    escribir('nombre', 'Ana Torres');
+  it('should send the names, last names and the chosen username in lowercase', () => {
+    escribir('nombres', 'Ana');
+    escribir('apellidos', 'Torres');
     escribir('email', 'ana.torres@correo.pe');
     escribir('nombre-usuario', 'Ana.Torres');
     escribir('password', 'secreto1');
@@ -44,7 +49,8 @@ describe('Registro', () => {
 
     const peticion = http.expectOne(`${environment.apiUrl}/auth/registro`);
     expect(peticion.request.body).toEqual({
-      nombre: 'Ana Torres',
+      nombres: 'Ana',
+      apellidos: 'Torres',
       nombreUsuario: 'ana.torres',
       email: 'ana.torres@correo.pe',
       password: 'secreto1',
@@ -52,7 +58,8 @@ describe('Registro', () => {
   });
 
   it('should not send a username with spaces or accents', () => {
-    escribir('nombre', 'Ana Torres');
+    escribir('nombres', 'Ana');
+    escribir('apellidos', 'Torres');
     escribir('email', 'ana@correo.pe');
     escribir('nombre-usuario', 'ana torres');
     escribir('password', 'secreto1');

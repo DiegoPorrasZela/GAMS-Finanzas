@@ -35,7 +35,8 @@ export class Registro {
 
   protected readonly formulario = this.fb.group(
     {
-      nombre: ['', [Validators.required, Validators.maxLength(80)]],
+      nombres: ['', [Validators.required, Validators.maxLength(80)]],
+      apellidos: ['', [Validators.required, Validators.maxLength(80)]],
       // Las mismas reglas que el backend: 3 a 50 letras, números, punto o guion bajo
       nombreUsuario: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9._]{3,50}$/)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
@@ -50,8 +51,9 @@ export class Registro {
     return control.invalid && (control.touched || this.enviado());
   }
 
-  // Al escribir el correo, propone un usuario con lo que va antes de la @ (si todavía no eligió uno)
-  protected sugerirUsuario(): void {
+  // Al entrar al campo de usuario (si está vacío), propone lo que va antes de la @ del correo.
+  // La sugerencia queda seleccionada: si escribe, la reemplaza; si pasa al siguiente campo, la acepta.
+  protected sugerirUsuario(evento: FocusEvent): void {
     const control = this.formulario.controls.nombreUsuario;
     const email = this.formulario.controls.email.value;
     if (control.value || !email.includes('@')) return;
@@ -62,7 +64,9 @@ export class Registro {
       .replace(/\p{M}/gu, '') // quita las tildes (á -> a, ñ -> n)
       .replace(/[^a-z0-9._]/g, '')
       .slice(0, 50);
-    if (sugerido.length >= 3) control.setValue(sugerido);
+    if (sugerido.length < 3) return;
+    control.setValue(sugerido);
+    (evento.target as HTMLInputElement).select();
   }
 
   protected noCoinciden(): boolean {
@@ -80,9 +84,9 @@ export class Registro {
 
     this.enviando.set(true);
     this.error.set(null);
-    const { nombre, nombreUsuario, email, password } = this.formulario.getRawValue();
+    const { nombres, apellidos, nombreUsuario, email, password } = this.formulario.getRawValue();
     const usuario = nombreUsuario.trim().toLowerCase();
-    this.auth.registrar(nombre.trim(), usuario, email, password).subscribe({
+    this.auth.registrar(nombres.trim(), apellidos.trim(), usuario, email, password).subscribe({
       next: () => this.router.navigateByUrl('/'),
       error: (e) => {
         this.error.set(mensajeDeError(e));

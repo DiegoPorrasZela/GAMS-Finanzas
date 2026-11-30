@@ -157,6 +157,36 @@ export const PERMISOS_FIJOS_DEL_ADMIN: readonly Permiso[] = [
   'ROLES_GESTIONAR',
 ];
 
+// Una opción de una lista (sexo, estado civil, departamento, provincia, distrito)
+export interface Opcion {
+  id: number;
+  nombre: string;
+}
+
+// "Mi perfil": la cuenta y los datos personales (solo los nombres son obligatorios)
+export interface Perfil {
+  nombreUsuario: string;
+  email: string;
+  rol: Rol;
+  nombres: string;
+  apellidos: string | null;
+  sexo: Opcion | null;
+  estadoCivil: Opcion | null;
+  departamento: Opcion | null;
+  provincia: Opcion | null;
+  distrito: Opcion | null;
+  fechaNacimiento: string | null; // AAAA-MM-DD
+}
+
+export interface DatosPerfil {
+  nombres: string;
+  apellidos: string | null;
+  sexoId: number | null;
+  estadoCivilId: number | null;
+  distritoId: number | null;
+  fechaNacimiento: string | null;
+}
+
 export interface RolConPermisos {
   id: number;
   nombre: Rol;

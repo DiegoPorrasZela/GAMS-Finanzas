@@ -38,6 +38,9 @@ export class App {
   protected readonly usuario = this.auth.usuario;
   protected readonly esAdmin = this.auth.esAdmin;
   protected readonly puedeFinanzas = this.auth.puedeFinanzas;
+  protected readonly puedePerfil = computed(
+    () => !!this.usuario() && this.auth.tiene('PERFIL_PROPIO'),
+  );
   // La barra de pestañas del celular es para las finanzas: un ANALISTA usa el menú de arriba
   protected readonly conBarraInferior = computed(() => !!this.usuario() && this.puedeFinanzas());
 

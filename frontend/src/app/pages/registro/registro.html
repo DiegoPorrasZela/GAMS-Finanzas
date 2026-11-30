@@ -15,20 +15,37 @@
       <p role="alert" class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{{ error() }}</p>
     }
 
-    <div>
-      <label for="nombre" class="block text-sm font-medium text-gray-700">Nombre</label>
-      <input
-        id="nombre"
-        type="text"
-        autocomplete="name"
-        formControlName="nombre"
-        placeholder="Ej. Ana Torres"
-        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
-        [class.border-red-500!]="tieneError('nombre')"
-      />
-      @if (tieneError('nombre')) {
-        <p class="mt-1 text-xs text-red-600">Escribe tu nombre (máx. 80 caracteres).</p>
-      }
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="nombres" class="block text-sm font-medium text-gray-700">Nombres</label>
+        <input
+          id="nombres"
+          type="text"
+          autocomplete="given-name"
+          formControlName="nombres"
+          placeholder="Ej. Ana María"
+          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+          [class.border-red-500!]="tieneError('nombres')"
+        />
+        @if (tieneError('nombres')) {
+          <p class="mt-1 text-xs text-red-600">Escribe tus nombres.</p>
+        }
+      </div>
+      <div>
+        <label for="apellidos" class="block text-sm font-medium text-gray-700">Apellidos</label>
+        <input
+          id="apellidos"
+          type="text"
+          autocomplete="family-name"
+          formControlName="apellidos"
+          placeholder="Ej. Torres Quispe"
+          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+          [class.border-red-500!]="tieneError('apellidos')"
+        />
+        @if (tieneError('apellidos')) {
+          <p class="mt-1 text-xs text-red-600">Escribe tus apellidos.</p>
+        }
+      </div>
     </div>
 
     <div>
@@ -39,7 +56,6 @@
         autocomplete="email"
         formControlName="email"
         placeholder="tu@correo.com"
-        (blur)="sugerirUsuario()"
         class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
         [class.border-red-500!]="tieneError('email')"
       />
@@ -59,6 +75,7 @@
         autocapitalize="off"
         spellcheck="false"
         formControlName="nombreUsuario"
+        (focus)="sugerirUsuario($event)"
         placeholder="Ej. ana.torres"
         aria-describedby="ayuda-nombre-usuario"
         class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"

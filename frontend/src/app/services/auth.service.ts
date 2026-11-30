@@ -5,7 +5,7 @@ import { environment } from '../../environments/environment';
 import { Permiso, Usuario } from '../models/finanzas.models';
 
 // Respuesta del backend al iniciar sesión o registrarse
-interface Sesion {
+export interface Sesion {
   token: string;
   expiraEn: string; // fecha ISO en la que vence el token
   usuario: Usuario;
@@ -56,12 +56,13 @@ export class AuthService {
   }
 
   registrar(
-    nombre: string,
+    nombres: string,
+    apellidos: string,
     nombreUsuario: string,
     email: string,
     password: string,
   ): Observable<Usuario> {
-    const datos = { nombre, nombreUsuario, email, password };
+    const datos = { nombres, apellidos, nombreUsuario, email, password };
     return this.http.post<Sesion>(`${this.api}/registro`, datos).pipe(
       tap((sesion) => this.guardar(sesion)),
       map((sesion) => sesion.usuario),
@@ -95,6 +96,17 @@ export class AuthService {
       return false;
     }
     return true;
+  }
+
+  // Al cambiar el nombre de usuario, el backend entrega una sesión nueva
+  reemplazarSesion(sesion: Sesion): void {
+    this.guardar(sesion);
+  }
+
+  // Al editar el perfil cambia el nombre que se muestra ("Hola, Diego")
+  actualizarNombre(nombre: string): void {
+    const sesion = this.sesion();
+    if (sesion) this.guardar({ ...sesion, usuario: { ...sesion.usuario, nombre } });
   }
 
   private guardar(sesion: Sesion): void {

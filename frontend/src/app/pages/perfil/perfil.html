@@ -1,0 +1,267 @@
+<section>
+  <h1 class="text-3xl font-bold text-gray-900">Mi perfil</h1>
+  <p class="text-gray-500">Tus datos personales y tu cuenta.</p>
+</section>
+
+@if (error()) {
+  <p role="alert" class="mt-6 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{{ error() }}</p>
+}
+
+<!-- grid-cols-1: en celular, una columna del ancho de la pantalla -->
+<div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+  <!-- Datos personales -->
+  <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
+    <h2 class="text-lg font-semibold text-gray-900">Datos personales</h2>
+    <p class="mt-1 text-sm text-gray-500">
+      Solo los nombres son obligatorios. Lo demás nos ayuda a entender a quiénes sirve la app: se
+      usa sumado con los datos de otros usuarios, nunca de forma individual ni con tu nombre.
+    </p>
+
+    <form [formGroup]="datos" (ngSubmit)="guardarDatos()" novalidate class="mt-5 space-y-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="nombres" class="block text-sm font-medium text-gray-700">Nombres</label>
+          <input
+            id="nombres"
+            type="text"
+            autocomplete="given-name"
+            formControlName="nombres"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            [class.border-red-500!]="tieneError('datos', 'nombres')"
+          />
+          @if (tieneError('datos', 'nombres')) {
+            <p class="mt-1 text-xs text-red-600">Escribe tus nombres (máx. 80 caracteres).</p>
+          }
+        </div>
+        <div>
+          <label for="apellidos" class="block text-sm font-medium text-gray-700">Apellidos</label>
+          <input
+            id="apellidos"
+            type="text"
+            autocomplete="family-name"
+            formControlName="apellidos"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="sexo" class="block text-sm font-medium text-gray-700">Sexo</label>
+          <select
+            id="sexo"
+            formControlName="sexoId"
+            class="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
+          >
+            <option [ngValue]="null">Sin indicar</option>
+            @for (opcion of sexos(); track opcion.id) {
+              <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="estado-civil" class="block text-sm font-medium text-gray-700"
+            >Estado civil</label
+          >
+          <select
+            id="estado-civil"
+            formControlName="estadoCivilId"
+            class="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
+          >
+            <option [ngValue]="null">Sin indicar</option>
+            @for (opcion of estadosCiviles(); track opcion.id) {
+              <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="nacimiento" class="block text-sm font-medium text-gray-700"
+            >Fecha de nacimiento</label
+          >
+          <input
+            id="nacimiento"
+            type="date"
+            [max]="hoy"
+            formControlName="fechaNacimiento"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Ubicación: primero el departamento, luego la provincia y al final el distrito -->
+      <fieldset>
+        <legend class="text-sm font-medium text-gray-700">¿Dónde vives?</legend>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="departamento" class="block text-xs text-gray-500">Departamento</label>
+            <select
+              id="departamento"
+              formControlName="departamentoId"
+              (change)="alElegirDepartamento()"
+              class="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
+            >
+              <option [ngValue]="null">Sin indicar</option>
+              @for (opcion of departamentos(); track opcion.id) {
+                <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="provincia" class="block text-xs text-gray-500">Provincia</label>
+            <select
+              id="provincia"
+              formControlName="provinciaId"
+              (change)="alElegirProvincia()"
+              class="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
+            >
+              <option [ngValue]="null">
+                {{
+                  datos.controls.departamentoId.value === null
+                    ? 'Elige el departamento'
+                    : 'Sin indicar'
+                }}
+              </option>
+              @for (opcion of provincias(); track opcion.id) {
+                <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="distrito" class="block text-xs text-gray-500">Distrito</label>
+            <select
+              id="distrito"
+              formControlName="distritoId"
+              class="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none disabled:bg-gray-50 disabled:text-gray-400"
+            >
+              <option [ngValue]="null">
+                {{
+                  datos.controls.provinciaId.value === null ? 'Elige la provincia' : 'Sin indicar'
+                }}
+              </option>
+              @for (opcion of distritos(); track opcion.id) {
+                <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <button
+        type="submit"
+        [disabled]="guardandoDatos()"
+        class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700 disabled:opacity-70"
+      >
+        {{ guardandoDatos() ? 'Guardando…' : 'Guardar datos' }}
+      </button>
+    </form>
+  </section>
+
+  <div class="space-y-6">
+    <!-- Cuenta -->
+    <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">Cuenta</h2>
+      @if (perfil(); as p) {
+        <dl class="mt-3 space-y-1 text-sm">
+          <div class="flex justify-between gap-3">
+            <dt class="text-gray-500">Correo</dt>
+            <dd class="truncate font-medium text-gray-900">{{ p.email }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-gray-500">Rol</dt>
+            <dd class="font-medium text-gray-900">{{ p.rol }}</dd>
+          </div>
+        </dl>
+      }
+      <form [formGroup]="cuenta" (ngSubmit)="guardarUsuario()" novalidate class="mt-4 space-y-3">
+        <div>
+          <label for="nombre-usuario" class="block text-sm font-medium text-gray-700"
+            >Nombre de usuario</label
+          >
+          <input
+            id="nombre-usuario"
+            type="text"
+            autocomplete="username"
+            autocapitalize="off"
+            spellcheck="false"
+            formControlName="nombreUsuario"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            [class.border-red-500!]="tieneError('cuenta', 'nombreUsuario')"
+          />
+          @if (tieneError('cuenta', 'nombreUsuario')) {
+            <p class="mt-1 text-xs text-red-600">
+              De 3 a 50 caracteres: letras, números, punto o guion bajo.
+            </p>
+          } @else {
+            <p class="mt-1 text-xs text-gray-500">Con él inicias sesión.</p>
+          }
+        </div>
+        <button
+          type="submit"
+          [disabled]="guardandoUsuario() || cuenta.pristine"
+          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
+        >
+          {{ guardandoUsuario() ? 'Guardando…' : 'Cambiar usuario' }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Contraseña -->
+    <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">Contraseña</h2>
+      <form [formGroup]="password" (ngSubmit)="guardarPassword()" novalidate class="mt-4 space-y-3">
+        <div>
+          <label for="actual" class="block text-sm font-medium text-gray-700"
+            >Contraseña actual</label
+          >
+          <input
+            id="actual"
+            type="password"
+            autocomplete="current-password"
+            formControlName="actual"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            [class.border-red-500!]="tieneError('password', 'actual')"
+          />
+        </div>
+        <div>
+          <label for="nueva" class="block text-sm font-medium text-gray-700"
+            >Contraseña nueva</label
+          >
+          <input
+            id="nueva"
+            type="password"
+            autocomplete="new-password"
+            formControlName="nueva"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            [class.border-red-500!]="tieneError('password', 'nueva')"
+          />
+          @if (tieneError('password', 'nueva')) {
+            <p class="mt-1 text-xs text-red-600">Mínimo 6 caracteres.</p>
+          }
+        </div>
+        <div>
+          <label for="confirmar" class="block text-sm font-medium text-gray-700"
+            >Repite la contraseña nueva</label
+          >
+          <input
+            id="confirmar"
+            type="password"
+            autocomplete="new-password"
+            formControlName="confirmar"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            [class.border-red-500!]="noCoinciden()"
+          />
+          @if (noCoinciden()) {
+            <p class="mt-1 text-xs text-red-600">Las contraseñas no coinciden.</p>
+          }
+        </div>
+        <button
+          type="submit"
+          [disabled]="guardandoPassword()"
+          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50"
+        >
+          {{ guardandoPassword() ? 'Guardando…' : 'Cambiar contraseña' }}
+        </button>
+      </form>
+    </section>
+  </div>
+</div>

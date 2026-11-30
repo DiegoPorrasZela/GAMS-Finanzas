@@ -65,6 +65,16 @@
             >
           }
         </span>
+        @if (puedePerfil()) {
+          <a
+            routerLink="/perfil"
+            aria-label="Mi perfil"
+            title="Mi perfil"
+            class="rounded-md p-2 text-gray-300 transition-colors hover:bg-gray-800 hover:text-white"
+          >
+            <app-icono nombre="persona" class="size-5" />
+          </a>
+        }
         <button
           type="button"
           (click)="cerrarSesion()"
