@@ -82,6 +82,24 @@ export interface DatosMovimiento {
 // Una categoría INACTIVA ya no se ofrece para movimientos nuevos, pero los que ya la usan la conservan
 export type EstadoRegistro = 'ACTIVO' | 'INACTIVO';
 
+// Una página de resultados que arma el backend (pagina empieza en 0)
+export interface Pagina<T> {
+  contenido: T[];
+  pagina: number;
+  tamano: number;
+  total: number;
+  totalPaginas: number;
+}
+
+// Filtros de la lista de cuentas del administrador ('' = sin filtrar)
+export interface FiltroUsuarios {
+  texto: string;
+  rol: Rol | '';
+  estado: EstadoRegistro | '';
+  pagina: number;
+  tamano: number;
+}
+
 export interface Categoria {
   id: number;
   nombre: string;

@@ -194,10 +194,59 @@
   <!-- Usuarios -->
   @if (gestionaUsuarios) {
     <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
-      <div class="border-b border-gray-200 px-6 py-4">
-        <h2 class="text-lg font-semibold text-gray-900">Usuarios</h2>
+      <div class="space-y-3 border-b border-gray-200 px-6 py-4">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="text-lg font-semibold text-gray-900">Usuarios</h2>
+          @if (paginaUsuarios(); as p) {
+            <span class="text-sm text-gray-500" role="status">
+              {{ p.total }} {{ p.total === 1 ? 'cuenta' : 'cuentas' }}
+            </span>
+          }
+        </div>
+        <!-- Buscar y filtrar: lo hace el backend, por eso funciona igual con 40 o con 10 000 cuentas -->
+        <div class="flex flex-wrap gap-2">
+          <label class="min-w-0 flex-1 basis-48">
+            <span class="sr-only">Buscar por nombre, usuario o correo</span>
+            <input
+              type="search"
+              [value]="textoBusqueda()"
+              (input)="buscarUsuarios($any($event.target).value)"
+              placeholder="Buscar por nombre, usuario o correo"
+              class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            />
+          </label>
+          <label>
+            <span class="sr-only">Rol</span>
+            <select
+              [value]="filtroRol()"
+              (change)="filtrarPorRol($any($event.target).value)"
+              class="rounded-md border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            >
+              <option value="">Todos los roles</option>
+              <option value="USUARIO">Usuario</option>
+              <option value="ANALISTA">Analista</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+          </label>
+          <label>
+            <span class="sr-only">Estado</span>
+            <select
+              [value]="filtroEstado()"
+              (change)="filtrarPorEstado($any($event.target).value)"
+              class="rounded-md border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+            >
+              <option value="">Activas y desactivadas</option>
+              <option value="ACTIVO">Solo activas</option>
+              <option value="INACTIVO">Solo desactivadas</option>
+            </select>
+          </label>
+        </div>
       </div>
-      <ul class="divide-y divide-gray-100">
+      <!-- Mientras llega otra página, se ve la anterior un poco apagada (sin saltos) -->
+      <ul
+        class="divide-y divide-gray-100 transition-opacity"
+        [class.opacity-60]="estadoUsuarios() === 'cargando' && usuarios().length > 0"
+      >
         @for (usuario of usuarios(); track usuario.id) {
           @let inactiva = usuario.estado === 'INACTIVO';
           <li class="px-6 py-4" [class.bg-gray-50]="inactiva">
@@ -319,12 +368,52 @@
                 No se pudieron cargar los usuarios. Recarga la página para intentarlo otra vez.
               }
               @default {
-                No hay usuarios.
+                @if (textoBusqueda() || filtroRol() || filtroEstado()) {
+                  Ninguna cuenta coincide con la búsqueda.
+                } @else {
+                  No hay usuarios.
+                }
               }
             }
           </li>
         }
       </ul>
+      <!-- Páginas -->
+      @if (paginaUsuarios(); as p) {
+        @if (p.totalPaginas > 1) {
+          <nav
+            aria-label="Páginas de cuentas"
+            class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 px-6 py-3 text-sm"
+          >
+            @if (rangoUsuarios(); as r) {
+              <span class="text-gray-500"
+                >Mostrando {{ r.desde }}–{{ r.hasta }} de {{ r.total }}</span
+              >
+            }
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                (click)="irAPaginaDeUsuarios(p.pagina - 1)"
+                [disabled]="p.pagina === 0"
+                class="rounded-md border border-gray-300 px-3 py-1.5 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-40"
+              >
+                Anterior
+              </button>
+              <span class="text-gray-700" aria-current="page"
+                >Página {{ p.pagina + 1 }} de {{ p.totalPaginas }}</span
+              >
+              <button
+                type="button"
+                (click)="irAPaginaDeUsuarios(p.pagina + 1)"
+                [disabled]="p.pagina + 1 >= p.totalPaginas"
+                class="rounded-md border border-gray-300 px-3 py-1.5 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-40"
+              >
+                Siguiente
+              </button>
+            </div>
+          </nav>
+        }
+      }
     </section>
   }
 

@@ -1,8 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { EstadoRegistro, Rol, UsuarioAdmin } from '../models/finanzas.models';
+import {
+  EstadoRegistro,
+  FiltroUsuarios,
+  Pagina,
+  Rol,
+  UsuarioAdmin,
+} from '../models/finanzas.models';
 
 // Gestión de usuarios (solo ADMIN)
 @Injectable({ providedIn: 'root' })
@@ -10,8 +16,14 @@ export class UsuariosService {
   private readonly http = inject(HttpClient);
   private readonly api = `${environment.apiUrl}/usuarios`;
 
-  listar(): Observable<UsuarioAdmin[]> {
-    return this.http.get<UsuarioAdmin[]>(this.api);
+  // Una página de cuentas. La búsqueda y los filtros los hace el backend: aunque haya miles de cuentas, solo
+  // viajan las de la página que se ve
+  buscar(filtro: FiltroUsuarios): Observable<Pagina<UsuarioAdmin>> {
+    let params = new HttpParams().set('pagina', filtro.pagina).set('tamano', filtro.tamano);
+    if (filtro.texto.trim()) params = params.set('texto', filtro.texto.trim());
+    if (filtro.rol) params = params.set('rol', filtro.rol);
+    if (filtro.estado) params = params.set('estado', filtro.estado);
+    return this.http.get<Pagina<UsuarioAdmin>>(this.api, { params });
   }
 
   // Desactivar: no puede entrar, pero su cuenta y sus datos se conservan

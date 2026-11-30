@@ -1,6 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Icono } from '../../components/icono/icono';
 import { IconoCategoria } from '../../components/icono-categoria/icono-categoria';
@@ -12,7 +13,9 @@ import {
 } from '../../components/icono-categoria/apariencia';
 import {
   Categoria,
+  EstadoRegistro,
   NOMBRE_PERMISO,
+  Pagina,
   PERMISOS_FIJOS_DEL_ADMIN,
   PermisoInfo,
   Rol,
@@ -79,9 +82,24 @@ export class Admin {
     initialValue: this.formulario.getRawValue(),
   });
 
-  // ---- Usuarios ----
-  protected readonly usuarios = signal<UsuarioAdmin[]>([]);
+  // ---- Usuarios (por páginas: la búsqueda y los filtros los hace el backend) ----
+  private readonly TAMANO_PAGINA = 10;
+  protected readonly paginaUsuarios = signal<Pagina<UsuarioAdmin> | null>(null);
+  protected readonly usuarios = computed(() => this.paginaUsuarios()?.contenido ?? []);
   protected readonly estadoUsuarios = signal<'cargando' | 'listo' | 'error'>('cargando');
+  protected readonly textoBusqueda = signal('');
+  protected readonly filtroRol = signal<Rol | ''>('');
+  protected readonly filtroEstado = signal<EstadoRegistro | ''>('');
+  // "Mostrando 11–20 de 40"
+  protected readonly rangoUsuarios = computed(() => {
+    const p = this.paginaUsuarios();
+    if (!p || p.total === 0) return null;
+    const desde = p.pagina * p.tamano + 1;
+    return { desde, hasta: desde + p.contenido.length - 1, total: p.total };
+  });
+  private numeroPagina = 0;
+  private esperaBusqueda?: ReturnType<typeof setTimeout>;
+  private pedidoUsuarios?: Subscription;
 
   // ---- Roles y permisos ----
   protected readonly roles = signal<RolConPermisos[]>([]);
@@ -92,18 +110,11 @@ export class Admin {
   constructor() {
     // Solo se pide lo que su rol puede ver (lo demás respondería 403)
     if (this.gestionaCategorias) this.categoriasService.cargar();
-    if (this.gestionaUsuarios) {
-      this.usuariosService.listar().subscribe({
-        next: (lista) => {
-          this.usuarios.set(lista);
-          this.estadoUsuarios.set('listo');
-        },
-        error: (e) => {
-          this.estadoUsuarios.set('error');
-          this.mostrar(mensajeDeError(e), true);
-        },
-      });
-    }
+    if (this.gestionaUsuarios) this.cargarUsuarios(0);
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.esperaBusqueda);
+      this.pedidoUsuarios?.unsubscribe();
+    });
     if (this.gestionaUsuarios || this.gestionaRoles) {
       this.rolesService.listar().subscribe({
         next: (roles) => this.roles.set(roles),
@@ -305,8 +316,62 @@ export class Admin {
     });
   }
 
+  // ---- Búsqueda, filtros y páginas de la lista de cuentas ----
+
+  // Espera a que termine de escribir (300 ms) para no pedir una página por cada letra
+  protected buscarUsuarios(texto: string): void {
+    this.textoBusqueda.set(texto);
+    clearTimeout(this.esperaBusqueda);
+    this.esperaBusqueda = setTimeout(() => this.cargarUsuarios(0), 300);
+  }
+
+  protected filtrarPorRol(rol: string): void {
+    this.filtroRol.set(rol as Rol | '');
+    this.cargarUsuarios(0);
+  }
+
+  protected filtrarPorEstado(estado: string): void {
+    this.filtroEstado.set(estado as EstadoRegistro | '');
+    this.cargarUsuarios(0);
+  }
+
+  protected irAPaginaDeUsuarios(numero: number): void {
+    this.cargarUsuarios(numero);
+  }
+
+  private cargarUsuarios(numero = this.numeroPagina): void {
+    this.numeroPagina = numero;
+    this.estadoUsuarios.set('cargando');
+    // Si se pide otra página antes de que llegue la anterior, la anterior se descarta
+    this.pedidoUsuarios?.unsubscribe();
+    this.pedidoUsuarios = this.usuariosService
+      .buscar({
+        texto: this.textoBusqueda(),
+        rol: this.filtroRol(),
+        estado: this.filtroEstado(),
+        pagina: numero,
+        tamano: this.TAMANO_PAGINA,
+      })
+      .subscribe({
+        next: (pagina) => {
+          this.paginaUsuarios.set(pagina);
+          this.estadoUsuarios.set('listo');
+        },
+        error: (e) => {
+          this.estadoUsuarios.set('error');
+          this.mostrar(mensajeDeError(e), true);
+        },
+      });
+  }
+
   private reemplazarUsuario(actualizado: UsuarioAdmin): void {
-    this.usuarios.update((lista) => lista.map((u) => (u.id === actualizado.id ? actualizado : u)));
+    this.paginaUsuarios.update(
+      (p) =>
+        p && {
+          ...p,
+          contenido: p.contenido.map((u) => (u.id === actualizado.id ? actualizado : u)),
+        },
+    );
   }
 
   protected async eliminarUsuario(usuario: UsuarioAdmin): Promise<void> {
@@ -322,7 +387,9 @@ export class Admin {
 
     this.usuariosService.eliminar(usuario.id).subscribe({
       next: () => {
-        this.usuarios.update((lista) => lista.filter((u) => u.id !== usuario.id));
+        // Se vuelve a pedir la página (entra la siguiente cuenta); si era la última de su página, la anterior
+        const quedaVacia = this.usuarios().length === 1 && this.numeroPagina > 0;
+        this.cargarUsuarios(quedaVacia ? this.numeroPagina - 1 : this.numeroPagina);
         this.mostrar(`Cuenta de ${usuario.nombre} eliminada.`);
       },
       error: (e) => this.mostrar(mensajeDeError(e), true),
