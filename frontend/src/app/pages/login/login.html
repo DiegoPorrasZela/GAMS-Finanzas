@@ -22,18 +22,26 @@
     }
 
     <div>
-      <label for="email" class="block text-sm font-medium text-gray-700">Correo</label>
+      <label for="usuario" class="block text-sm font-medium text-gray-700">Usuario</label>
+      <!-- autocapitalize off: en el celular no pone la primera letra en mayúscula -->
       <input
-        id="email"
-        type="email"
-        autocomplete="email"
-        formControlName="email"
-        placeholder="tu@correo.com"
+        id="usuario"
+        type="text"
+        autocomplete="username"
+        autocapitalize="off"
+        spellcheck="false"
+        formControlName="usuario"
+        placeholder="Ej. ana.torres"
+        aria-describedby="ayuda-usuario"
         class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
-        [class.border-red-500!]="tieneError('email')"
+        [class.border-red-500!]="tieneError('usuario')"
       />
-      @if (tieneError('email')) {
-        <p class="mt-1 text-xs text-red-600">Escribe un correo válido.</p>
+      @if (tieneError('usuario')) {
+        <p class="mt-1 text-xs text-red-600">Escribe tu usuario.</p>
+      } @else {
+        <p id="ayuda-usuario" class="mt-1 text-xs text-gray-500">
+          ¿No recuerdas tu usuario? También puedes entrar con tu correo.
+        </p>
       }
     </div>
 

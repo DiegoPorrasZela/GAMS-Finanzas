@@ -184,7 +184,12 @@
                 <span class="text-sm font-normal text-gray-500">(tú)</span>
               }
             </p>
-            <p class="truncate text-sm text-gray-500">{{ usuario.email }}</p>
+            <p class="truncate text-sm text-gray-500">
+              @if (usuario.nombreUsuario) {
+                <span class="font-medium text-gray-700">{{ usuario.nombreUsuario }}</span> ·
+              }
+              {{ usuario.email }}
+            </p>
           </div>
           <span
             class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"

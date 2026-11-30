@@ -131,6 +131,8 @@ export type Rol = 'ADMIN' | 'USUARIO';
 export interface Usuario {
   id: number;
   nombre: string;
+  // Con él se inicia sesión. Puede faltar en una sesión guardada por la versión anterior de la app
+  nombreUsuario?: string | null;
   email: string;
   rol: Rol;
 }

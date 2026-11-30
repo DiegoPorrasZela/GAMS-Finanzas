@@ -36,6 +36,8 @@ export class Registro {
   protected readonly formulario = this.fb.group(
     {
       nombre: ['', [Validators.required, Validators.maxLength(80)]],
+      // Las mismas reglas que el backend: 3 a 50 letras, números, punto o guion bajo
+      nombreUsuario: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9._]{3,50}$/)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
       password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(72)]],
       confirmar: ['', Validators.required],
@@ -46,6 +48,21 @@ export class Registro {
   protected tieneError(campo: keyof typeof this.formulario.controls): boolean {
     const control = this.formulario.controls[campo];
     return control.invalid && (control.touched || this.enviado());
+  }
+
+  // Al escribir el correo, propone un usuario con lo que va antes de la @ (si todavía no eligió uno)
+  protected sugerirUsuario(): void {
+    const control = this.formulario.controls.nombreUsuario;
+    const email = this.formulario.controls.email.value;
+    if (control.value || !email.includes('@')) return;
+    const sugerido = email
+      .split('@')[0]
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '') // quita las tildes (á -> a, ñ -> n)
+      .replace(/[^a-z0-9._]/g, '')
+      .slice(0, 50);
+    if (sugerido.length >= 3) control.setValue(sugerido);
   }
 
   protected noCoinciden(): boolean {
@@ -63,8 +80,9 @@ export class Registro {
 
     this.enviando.set(true);
     this.error.set(null);
-    const { nombre, email, password } = this.formulario.getRawValue();
-    this.auth.registrar(nombre.trim(), email, password).subscribe({
+    const { nombre, nombreUsuario, email, password } = this.formulario.getRawValue();
+    const usuario = nombreUsuario.trim().toLowerCase();
+    this.auth.registrar(nombre.trim(), usuario, email, password).subscribe({
       next: () => this.router.navigateByUrl('/'),
       error: (e) => {
         this.error.set(mensajeDeError(e));

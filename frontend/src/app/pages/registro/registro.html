@@ -39,11 +39,39 @@
         autocomplete="email"
         formControlName="email"
         placeholder="tu@correo.com"
+        (blur)="sugerirUsuario()"
         class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
         [class.border-red-500!]="tieneError('email')"
       />
       @if (tieneError('email')) {
         <p class="mt-1 text-xs text-red-600">Escribe un correo válido.</p>
+      }
+    </div>
+
+    <div>
+      <label for="nombre-usuario" class="block text-sm font-medium text-gray-700"
+        >Nombre de usuario</label
+      >
+      <input
+        id="nombre-usuario"
+        type="text"
+        autocomplete="username"
+        autocapitalize="off"
+        spellcheck="false"
+        formControlName="nombreUsuario"
+        placeholder="Ej. ana.torres"
+        aria-describedby="ayuda-nombre-usuario"
+        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+        [class.border-red-500!]="tieneError('nombreUsuario')"
+      />
+      @if (tieneError('nombreUsuario')) {
+        <p class="mt-1 text-xs text-red-600">
+          De 3 a 50 caracteres: letras, números, punto o guion bajo (sin espacios ni tildes).
+        </p>
+      } @else {
+        <p id="ayuda-nombre-usuario" class="mt-1 text-xs text-gray-500">
+          Con él iniciarás sesión. Letras, números, punto o guion bajo.
+        </p>
       }
     </div>
 

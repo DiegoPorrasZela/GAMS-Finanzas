@@ -143,7 +143,12 @@
               >
             }
           </p>
-          <p class="truncate text-sm text-gray-500">{{ usuario.email }}</p>
+          <p class="truncate text-sm text-gray-500">
+            @if (usuario.nombreUsuario) {
+              <span class="font-medium text-gray-700">{{ usuario.nombreUsuario }}</span> ·
+            }
+            {{ usuario.email }}
+          </p>
         </div>
       </div>
     }

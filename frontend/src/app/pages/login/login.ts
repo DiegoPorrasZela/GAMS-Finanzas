@@ -25,7 +25,8 @@ export class Login {
   protected readonly error = signal<string | null>(null);
 
   protected readonly formulario = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+    // El nombre de usuario (también funciona el correo, por si no lo recuerda)
+    usuario: ['', Validators.required],
     password: ['', Validators.required],
   });
 
@@ -35,7 +36,7 @@ export class Login {
   }
 
   protected usarCuentaDemo(): void {
-    this.formulario.setValue({ email: 'demo@gams.pe', password: 'demo123' });
+    this.formulario.setValue({ usuario: 'demo', password: 'demo123' });
   }
 
   protected ingresar(): void {
@@ -47,8 +48,8 @@ export class Login {
     // El servidor gratuito "duerme" y puede tardar en responder la primera vez
     const aviso = setTimeout(() => this.lento.set(true), 4000);
 
-    const { email, password } = this.formulario.getRawValue();
-    this.auth.login(email, password).subscribe({
+    const { usuario, password } = this.formulario.getRawValue();
+    this.auth.login(usuario.trim(), password).subscribe({
       next: () => {
         clearTimeout(aviso);
         this.router.navigateByUrl(this.destino());

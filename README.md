@@ -5,7 +5,7 @@ tu saldo al instante y consulta el tipo de cambio. Proyecto del curso **Desarrol
 Tecnológica del Perú (UTP).
 
 - **Backend (API REST):** <https://github.com/DiegoPorrasZela/GAMS-Finanzas-backend>
-- **Cuenta de prueba:** `demo@gams.pe` / `demo123`
+- **Cuenta de prueba:** usuario `demo`, contraseña `demo123`
 
 ## Funcionalidades
 

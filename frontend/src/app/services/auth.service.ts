@@ -25,15 +25,22 @@ export class AuthService {
   readonly token = computed(() => this.sesion()?.token ?? null);
   readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMIN');
 
-  login(email: string, password: string): Observable<Usuario> {
-    return this.http.post<Sesion>(`${this.api}/login`, { email, password }).pipe(
+  // "usuario" puede ser el nombre de usuario o el correo (el backend acepta los dos)
+  login(usuario: string, password: string): Observable<Usuario> {
+    return this.http.post<Sesion>(`${this.api}/login`, { usuario, password }).pipe(
       tap((sesion) => this.guardar(sesion)),
       map((sesion) => sesion.usuario),
     );
   }
 
-  registrar(nombre: string, email: string, password: string): Observable<Usuario> {
-    return this.http.post<Sesion>(`${this.api}/registro`, { nombre, email, password }).pipe(
+  registrar(
+    nombre: string,
+    nombreUsuario: string,
+    email: string,
+    password: string,
+  ): Observable<Usuario> {
+    const datos = { nombre, nombreUsuario, email, password };
+    return this.http.post<Sesion>(`${this.api}/registro`, datos).pipe(
       tap((sesion) => this.guardar(sesion)),
       map((sesion) => sesion.usuario),
     );
