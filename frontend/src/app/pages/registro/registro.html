@@ -131,6 +131,33 @@
       </div>
     </div>
 
+    <div>
+      <label class="flex items-start gap-2 text-sm text-gray-600">
+        <input
+          id="acepta-politica"
+          type="checkbox"
+          formControlName="aceptaPolitica"
+          class="mt-0.5 size-4 shrink-0 accent-green-600"
+          [attr.aria-invalid]="tieneError('aceptaPolitica')"
+        />
+        <span
+          >He leído y acepto la
+          <!-- En otra pestaña: así no se pierde lo que ya escribió en el formulario -->
+          <a
+            routerLink="/privacidad"
+            target="_blank"
+            class="font-medium text-green-600 underline hover:text-green-700"
+            >política de privacidad</a
+          >.</span
+        >
+      </label>
+      @if (tieneError('aceptaPolitica')) {
+        <p class="mt-1 text-xs text-red-600">
+          Para crear tu cuenta tienes que aceptar la política de privacidad.
+        </p>
+      }
+    </div>
+
     <button
       type="submit"
       [disabled]="enviando()"

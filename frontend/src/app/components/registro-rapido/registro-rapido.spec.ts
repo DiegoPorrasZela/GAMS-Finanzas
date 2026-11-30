@@ -53,6 +53,22 @@ describe('RegistroRapido', () => {
   const enviar = () => hoja.querySelector('form')!.dispatchEvent(new Event('submit'));
 
   beforeEach(async () => {
+    // Con sesión y la política de privacidad aceptada (si no, "abrir" lleva primero a la política)
+    localStorage.setItem(
+      'gams-sesion',
+      JSON.stringify({
+        token: 't',
+        expiraEn: '2099-01-01T00:00:00Z',
+        usuario: {
+          id: 1,
+          nombre: 'Ana',
+          email: 'ana@x.pe',
+          rol: 'USUARIO',
+          permisos: ['FINANZAS_PROPIAS'],
+          politicaAceptada: true,
+        },
+      }),
+    );
     await TestBed.configureTestingModule({
       imports: [RegistroRapido],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -72,7 +88,10 @@ describe('RegistroRapido', () => {
     await fixture.whenStable();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+  });
 
   it('should open the sheet and only offer regular categories', () => {
     expect(hoja.querySelector('dialog')!.hasAttribute('open')).toBe(true);

@@ -20,6 +20,14 @@ export const permisoGuard =
     return inject(Router).createUrlTree([auth.rutaInicial()]);
   };
 
+// Antes de usar la app hay que aceptar la política de privacidad vigente (las cuentas creadas antes de
+// que existiera, o si cambia de versión). Si no la aceptó, lo lleva a leerla.
+export const politicaGuard: CanActivateFn = (_ruta, estado) => {
+  const auth = inject(AuthService);
+  if (auth.usuario()?.politicaAceptada === true) return true;
+  return inject(Router).createUrlTree(['/privacidad'], { queryParams: { volver: estado.url } });
+};
+
 // Login y registro: si ya hay sesión, no tiene sentido mostrarlos
 export const invitadoGuard: CanActivateFn = () => {
   const auth = inject(AuthService);

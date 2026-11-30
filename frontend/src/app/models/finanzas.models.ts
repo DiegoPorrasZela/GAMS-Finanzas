@@ -176,6 +176,10 @@ export interface Perfil {
   provincia: Opcion | null;
   distrito: Opcion | null;
   fechaNacimiento: string | null; // AAAA-MM-DD
+  // Privacidad
+  versionPolitica: string | null; // versión de la política que aceptó
+  fechaAceptacionPolitica: string | null; // cuándo la aceptó (ISO)
+  motivoNoEliminable: string | null; // null = puede eliminar su cuenta; si no, por qué
 }
 
 export interface DatosPerfil {
@@ -211,6 +215,9 @@ export interface Usuario {
   rol: Rol;
   // Los permisos de su rol: deciden qué pantallas se muestran (la seguridad real la aplica el backend)
   permisos?: Permiso[];
+  // false: todavía no acepta la política de privacidad vigente (se le pide antes de seguir).
+  // Falta en una sesión guardada por la versión anterior de la app
+  politicaAceptada?: boolean;
 }
 
 // Usuario tal como lo ve el administrador: con el estado de su cuenta y su actividad

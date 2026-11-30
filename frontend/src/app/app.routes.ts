@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
-import { autenticadoGuard, invitadoGuard, permisoGuard } from './guards/auth.guards';
+import { autenticadoGuard, invitadoGuard, permisoGuard, politicaGuard } from './guards/auth.guards';
 
+// Con sesión y con la política de privacidad aceptada
+const conSesion = [autenticadoGuard, politicaGuard];
 // Las finanzas personales: solo los roles con ese permiso (el ANALISTA no lo tiene)
-const finanzas = [autenticadoGuard, permisoGuard('FINANZAS_PROPIAS')];
+const finanzas = [...conSesion, permisoGuard('FINANZAS_PROPIAS')];
 
 // Carga diferida (lazy loading): cada página se descarga recién cuando se visita.
 // Así la primera carga es más liviana, sobre todo en el celular.
@@ -46,7 +48,7 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () => import('./pages/admin/admin').then((m) => m.Admin),
     canActivate: [
-      autenticadoGuard,
+      ...conSesion,
       permisoGuard('CATEGORIAS_GESTIONAR', 'USUARIOS_GESTIONAR', 'ROLES_GESTIONAR'),
     ],
     title: 'Administración | GAMS Finanzas',
@@ -54,13 +56,13 @@ export const routes: Routes = [
   {
     path: 'perfil',
     loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil),
-    canActivate: [autenticadoGuard, permisoGuard('PERFIL_PROPIO')],
+    canActivate: [...conSesion, permisoGuard('PERFIL_PROPIO')],
     title: 'Mi perfil | GAMS Finanzas',
   },
   {
     path: 'reportes',
     loadComponent: () => import('./pages/reportes/reportes').then((m) => m.Reportes),
-    canActivate: [autenticadoGuard, permisoGuard('REPORTES_VER')],
+    canActivate: [...conSesion, permisoGuard('REPORTES_VER')],
     title: 'Reportes | GAMS Finanzas',
   },
 
@@ -69,6 +71,12 @@ export const routes: Routes = [
     path: 'tipo-cambio',
     loadComponent: () => import('./pages/tipo-cambio/tipo-cambio').then((m) => m.TipoCambio),
     title: 'Tipo de Cambio | GAMS Finanzas',
+  },
+  {
+    // Con sesión y sin la política aceptada, aquí también se acepta (ver politicaGuard)
+    path: 'privacidad',
+    loadComponent: () => import('./pages/privacidad/privacidad').then((m) => m.Privacidad),
+    title: 'Política de privacidad | GAMS Finanzas',
   },
   {
     path: 'acerca',

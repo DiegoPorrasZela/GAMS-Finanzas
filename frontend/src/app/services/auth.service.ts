@@ -55,14 +55,16 @@ export class AuthService {
     );
   }
 
+  // versionPolitica: la versión de la política de privacidad que aceptó al marcar la casilla
   registrar(
     nombres: string,
     apellidos: string,
     nombreUsuario: string,
     email: string,
     password: string,
+    versionPolitica: string,
   ): Observable<Usuario> {
-    const datos = { nombres, apellidos, nombreUsuario, email, password };
+    const datos = { nombres, apellidos, nombreUsuario, email, password, versionPolitica };
     return this.http.post<Sesion>(`${this.api}/registro`, datos).pipe(
       tap((sesion) => this.guardar(sesion)),
       map((sesion) => sesion.usuario),
@@ -107,6 +109,19 @@ export class AuthService {
   actualizarNombre(nombre: string): void {
     const sesion = this.sesion();
     if (sesion) this.guardar({ ...sesion, usuario: { ...sesion.usuario, nombre } });
+  }
+
+  // Cambiaron los datos del usuario pero no el token (ej. aceptó la política de privacidad)
+  actualizarUsuario(usuario: Usuario): void {
+    const sesion = this.sesion();
+    if (sesion) this.guardar({ ...sesion, usuario });
+  }
+
+  // Vuelve a pedir los datos del usuario de la sesión (ej. una sesión guardada por la versión anterior)
+  refrescarUsuario(): Observable<Usuario> {
+    return this.http
+      .get<Usuario>(`${this.api}/yo`)
+      .pipe(tap((usuario) => this.actualizarUsuario(usuario)));
   }
 
   private guardar(sesion: Sesion): void {

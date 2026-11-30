@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -5,9 +6,12 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { Opcion, Perfil as DatosDelPerfil } from '../../models/finanzas.models';
+import { DialogoService } from '../../services/dialogo.service';
 import { mensajeDeError } from '../../services/errores';
 import { PerfilService } from '../../services/perfil.service';
+import { PrivacidadService } from '../../services/privacidad.service';
 import { ToastService } from '../../services/toast.service';
 import { hoy } from '../../utils/fechas';
 
@@ -15,9 +19,9 @@ import { hoy } from '../../utils/fechas';
 const coinciden = (grupo: { value: { nueva?: string; confirmar?: string } }) =>
   grupo.value.nueva === grupo.value.confirmar ? null : { noCoinciden: true };
 
-// "Mi perfil": datos personales (opcionales salvo los nombres), nombre de usuario y contraseña
+// "Mi perfil": datos personales (opcionales salvo los nombres), nombre de usuario, contraseña y privacidad
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe],
   selector: 'app-perfil',
   templateUrl: './perfil.html',
 })
@@ -25,6 +29,9 @@ export class Perfil {
   private readonly servicio = inject(PerfilService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly privacidad = inject(PrivacidadService);
+  private readonly dialogo = inject(DialogoService);
+  private readonly router = inject(Router);
 
   protected readonly hoy = hoy();
   protected readonly perfil = signal<DatosDelPerfil | null>(null);
@@ -65,6 +72,12 @@ export class Perfil {
     },
     { validators: coinciden },
   );
+
+  // ---- Privacidad ----
+  protected readonly descargando = signal(false);
+  protected readonly confirmandoEliminacion = signal(false); // muestra el campo de la contraseña
+  protected readonly eliminando = signal(false);
+  protected readonly eliminacion = this.fb.group({ password: ['', Validators.required] });
 
   constructor() {
     // Hasta que llegue el perfil, los formularios no se pueden usar (si no, lo que elija se borraría al llegar)
@@ -162,7 +175,61 @@ export class Perfil {
     });
   }
 
-  protected tieneError(grupo: 'datos' | 'cuenta' | 'password', campo: string): boolean {
+  protected descargarMisDatos(): void {
+    if (this.descargando()) return;
+    this.descargando.set(true);
+    this.privacidad.descargarMisDatos().subscribe({
+      next: () => {
+        this.descargando.set(false);
+        this.toast.exito('Se descargó el archivo con todos tus datos.');
+      },
+      error: (e) => {
+        this.descargando.set(false);
+        this.toast.error(mensajeDeError(e));
+      },
+    });
+  }
+
+  protected empezarEliminacion(): void {
+    this.eliminacion.reset();
+    this.confirmandoEliminacion.set(true);
+  }
+
+  protected cancelarEliminacion(): void {
+    this.confirmandoEliminacion.set(false);
+    this.eliminacion.reset();
+  }
+
+  // Se pide la contraseña y, además, una última confirmación: no se puede deshacer
+  protected async eliminarCuenta(): Promise<void> {
+    this.eliminacion.markAllAsTouched();
+    if (this.eliminacion.invalid || this.eliminando()) return;
+    const confirmado = await this.dialogo.confirmar({
+      tono: 'peligro',
+      titulo: '¿Eliminar tu cuenta para siempre?',
+      mensaje:
+        'Se borrarán tu cuenta y todos tus datos: movimientos, metas, presupuestos y perfil.',
+      detalle: 'No se puede deshacer. Si quieres guardar una copia, primero descarga tus datos.',
+      confirmar: 'Eliminar mi cuenta',
+    });
+    if (!confirmado) return;
+    this.eliminando.set(true);
+    this.privacidad.eliminarCuenta(this.eliminacion.getRawValue().password).subscribe({
+      next: () => {
+        this.toast.exito('Tu cuenta y todos tus datos se eliminaron.');
+        this.router.navigate(['/login']);
+      },
+      error: (e) => {
+        this.eliminando.set(false);
+        this.toast.error(mensajeDeError(e));
+      },
+    });
+  }
+
+  protected tieneError(
+    grupo: 'datos' | 'cuenta' | 'password' | 'eliminacion',
+    campo: string,
+  ): boolean {
     const formulario: AbstractControl = this[grupo];
     const control = formulario.get(campo);
     return !!control && control.invalid && control.touched;

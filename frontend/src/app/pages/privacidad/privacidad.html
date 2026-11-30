@@ -1,0 +1,179 @@
+<section class="max-w-3xl">
+  @if (pideAceptar()) {
+    <!-- Cuenta que todavía no acepta la política: tiene que aceptarla para seguir -->
+    <div
+      role="region"
+      aria-labelledby="titulo-aceptar"
+      class="mb-8 rounded-xl border border-green-200 bg-green-50 p-5"
+    >
+      <h2 id="titulo-aceptar" class="text-lg font-semibold text-gray-900">Antes de seguir</h2>
+      <p class="mt-1 text-sm text-gray-700">
+        Ahora explicamos qué datos guardamos y para qué. Léelo y, si estás de acuerdo, acéptalo para
+        seguir usando GAMS Finanzas. Si no lo aceptas, puedes cerrar sesión.
+      </p>
+      <ng-container *ngTemplateOutlet="botones" />
+    </div>
+  }
+
+  <h1 class="text-3xl font-bold text-gray-900">Política de privacidad</h1>
+  <p class="mt-2 text-sm text-gray-500">
+    Versión {{ politica.version }} · vigente desde el {{ politica.vigenteDesde }}
+  </p>
+  <p class="mt-4 text-gray-600">
+    GAMS Finanzas es un proyecto académico del curso Desarrollo Full Stack de la Universidad
+    Tecnológica del Perú. Aquí explicamos qué datos guardamos, para qué los usamos y qué puedes
+    hacer con ellos, según la Ley N.° 29733, Ley de Protección de Datos Personales del Perú.
+  </p>
+
+  <div class="mt-8 space-y-6">
+    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">1. Qué datos guardamos</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-gray-600">
+        <li>
+          <strong class="font-medium text-gray-800">Tu cuenta:</strong> nombre de usuario, correo y
+          rol. De tu contraseña solo guardamos una huella cifrada (BCrypt): nadie puede leerla, ni
+          siquiera el administrador.
+        </li>
+        <li>
+          <strong class="font-medium text-gray-800">Tus datos personales:</strong> nombres y
+          apellidos. Si quieres, también sexo, estado civil, fecha de nacimiento y distrito: son
+          opcionales y puedes dejarlos en blanco.
+        </li>
+        <li>
+          <strong class="font-medium text-gray-800">Tus finanzas:</strong> movimientos, movimientos
+          automáticos, presupuestos, metas de ahorro y aportes.
+        </li>
+        <li>
+          <strong class="font-medium text-gray-800">Tu actividad:</strong> la fecha y el resultado
+          de cada inicio de sesión, y los días en que usas la app. No guardamos tu dirección IP:
+          solo se usa unos minutos, en memoria, para frenar a quien prueba contraseñas sin parar.
+        </li>
+      </ul>
+    </article>
+
+    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">2. Para qué los usamos</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-gray-600">
+        <li>Para que la app funcione: mostrarte tu saldo, tus presupuestos y tus metas.</li>
+        <li>
+          Para proteger tu cuenta: por ejemplo, bloquearla 15 minutos después de 5 contraseñas
+          equivocadas seguidas.
+        </li>
+        <li>
+          Para entender a quiénes sirve la app y mejorarla, con
+          <strong class="font-medium text-gray-800">reportes agregados</strong>: totales y promedios
+          de grupos de al menos 5 personas. Nunca muestran tu nombre ni tus datos uno por uno, y
+          solo los ven las personas autorizadas (el administrador y los analistas).
+        </li>
+      </ul>
+    </article>
+
+    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">3. Qué no hacemos</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-gray-600">
+        <li>No vendemos ni compartimos tus datos, y no los usamos para publicidad.</li>
+        <li>
+          Nadie más ve tus movimientos. El administrador ve la lista de cuentas (nombre, usuario,
+          correo, estado y último acceso) para gestionarlas, pero no tus finanzas.
+        </li>
+      </ul>
+    </article>
+
+    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">4. Dónde se guardan</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-gray-600">
+        <li>
+          En una base de datos PostgreSQL en la nube (Neon). El servidor de la app está en Render y
+          la página web en Vercel. Todo viaja cifrado (HTTPS).
+        </li>
+        <li>
+          El tipo de cambio se consulta a Frankfurter y la tipografía se descarga de Google Fonts: a
+          ellos no se les envía ningún dato tuyo, aunque como cualquier sitio web reciben la
+          conexión de tu navegador.
+        </li>
+        <li>
+          En tu navegador guardamos tu sesión (se borra al cerrarla) y algunas preferencias de la
+          pantalla. No usamos cookies de seguimiento.
+        </li>
+      </ul>
+    </article>
+
+    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">5. Cuánto tiempo</h2>
+      <p class="mt-2 text-gray-600">
+        Mientras tu cuenta exista. Si la eliminas, todos tus datos se borran de inmediato de la base
+        de datos de la app.
+      </p>
+    </article>
+
+    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">6. Tus derechos</h2>
+      <p class="mt-2 text-gray-600">
+        La ley te da los derechos de acceso, rectificación, cancelación y oposición (ARCO). En GAMS
+        Finanzas los ejerces tú mismo desde
+        <strong class="font-medium text-gray-800">Mi perfil</strong>:
+      </p>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-gray-600">
+        <li>
+          <strong class="font-medium text-gray-800">Acceso:</strong> "Descargar mis datos" te da un
+          archivo con todo lo que guardamos de ti.
+        </li>
+        <li>
+          <strong class="font-medium text-gray-800">Rectificación:</strong> puedes corregir tus
+          datos en cualquier momento.
+        </li>
+        <li>
+          <strong class="font-medium text-gray-800">Cancelación:</strong> "Eliminar mi cuenta" borra
+          tu cuenta y todos tus datos. Así también retiras tu consentimiento.
+        </li>
+        <li>
+          <strong class="font-medium text-gray-800">Oposición:</strong> los datos opcionales (sexo,
+          estado civil, fecha de nacimiento y distrito) puedes dejarlos en blanco o borrarlos.
+        </li>
+      </ul>
+      <p class="mt-3 text-sm text-gray-500">
+        Si tienes menos de 14 años, necesitas el permiso de tu madre, padre o tutor para crear una
+        cuenta.
+      </p>
+    </article>
+
+    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">7. Si la política cambia</h2>
+      <p class="mt-2 text-gray-600">
+        Publicaremos la nueva versión aquí y te pediremos aceptarla la próxima vez que entres.
+      </p>
+    </article>
+  </div>
+
+  @if (pideAceptar()) {
+    <div class="mt-8 rounded-xl border border-green-200 bg-green-50 p-5">
+      <p class="text-sm text-gray-700">¿Estás de acuerdo con esta política?</p>
+      <ng-container *ngTemplateOutlet="botones" />
+    </div>
+  } @else if (conSesion()) {
+    <p class="mt-8 text-sm text-gray-500">
+      Ya aceptaste esta política. Puedes descargar o eliminar tus datos desde
+      <a routerLink="/perfil" class="font-medium text-green-600 hover:text-green-700">Mi perfil</a>.
+    </p>
+  }
+</section>
+
+<ng-template #botones>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <button
+      type="button"
+      (click)="aceptar()"
+      [disabled]="aceptando()"
+      class="rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-700 disabled:opacity-70"
+    >
+      {{ aceptando() ? 'Guardando…' : 'Acepto la política de privacidad' }}
+    </button>
+    <button
+      type="button"
+      (click)="cerrarSesion()"
+      class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+    >
+      Cerrar sesión
+    </button>
+  </div>
+</ng-template>

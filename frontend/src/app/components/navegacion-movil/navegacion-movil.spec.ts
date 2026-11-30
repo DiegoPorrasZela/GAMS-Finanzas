@@ -30,6 +30,7 @@ function iniciarSesion(rol: 'USUARIO' | 'ADMIN') {
                 'REPORTES_VER',
               ]
             : ['FINANZAS_PROPIAS', 'PERFIL_PROPIO'],
+        politicaAceptada: true,
       },
     }),
   );

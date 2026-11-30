@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { POLITICA } from '../../utils/politica';
 import { Registro } from './registro';
 
 describe('Registro', () => {
@@ -13,6 +14,11 @@ describe('Registro', () => {
     const input = pagina.querySelector<HTMLInputElement>(`#${id}`)!;
     input.value = valor;
     input.dispatchEvent(new Event('input'));
+  };
+
+  const aceptarPolitica = () => {
+    const casilla = pagina.querySelector<HTMLInputElement>('#acepta-politica')!;
+    casilla.click(); // marca la casilla y avisa al formulario
   };
 
   beforeEach(async () => {
@@ -45,6 +51,7 @@ describe('Registro', () => {
     escribir('nombre-usuario', 'Ana.Torres');
     escribir('password', 'secreto1');
     escribir('confirmar', 'secreto1');
+    aceptarPolitica();
     pagina.querySelector('form')!.dispatchEvent(new Event('submit'));
 
     const peticion = http.expectOne(`${environment.apiUrl}/auth/registro`);
@@ -54,7 +61,19 @@ describe('Registro', () => {
       nombreUsuario: 'ana.torres',
       email: 'ana.torres@correo.pe',
       password: 'secreto1',
+      versionPolitica: POLITICA.version,
     });
+  });
+
+  it('should not create the account without accepting the privacy policy', () => {
+    escribir('nombres', 'Ana');
+    escribir('apellidos', 'Torres');
+    escribir('email', 'ana@correo.pe');
+    escribir('nombre-usuario', 'ana.torres');
+    escribir('password', 'secreto1');
+    escribir('confirmar', 'secreto1');
+    pagina.querySelector('form')!.dispatchEvent(new Event('submit'));
+    // http.verify() comprueba que no se envió nada
   });
 
   it('should not send a username with spaces or accents', () => {
@@ -64,6 +83,7 @@ describe('Registro', () => {
     escribir('nombre-usuario', 'ana torres');
     escribir('password', 'secreto1');
     escribir('confirmar', 'secreto1');
+    aceptarPolitica();
     pagina.querySelector('form')!.dispatchEvent(new Event('submit'));
     // http.verify() comprueba que no se envió nada
   });

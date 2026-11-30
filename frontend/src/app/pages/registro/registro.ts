@@ -11,6 +11,7 @@ import { Logo } from '../../components/logo/logo';
 import { VerPassword } from '../../components/ver-password/ver-password';
 import { AuthService } from '../../services/auth.service';
 import { mensajeDeError } from '../../services/errores';
+import { POLITICA } from '../../utils/politica';
 
 // Valida que las dos contraseñas sean iguales
 function contrasenasIguales(grupo: AbstractControl): ValidationErrors | null {
@@ -42,6 +43,8 @@ export class Registro {
       email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
       password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(72)]],
       confirmar: ['', Validators.required],
+      // Sin aceptar la política de privacidad no se puede crear la cuenta
+      aceptaPolitica: [false, Validators.requiredTrue],
     },
     { validators: contrasenasIguales },
   );
@@ -86,12 +89,14 @@ export class Registro {
     this.error.set(null);
     const { nombres, apellidos, nombreUsuario, email, password } = this.formulario.getRawValue();
     const usuario = nombreUsuario.trim().toLowerCase();
-    this.auth.registrar(nombres.trim(), apellidos.trim(), usuario, email, password).subscribe({
-      next: () => this.router.navigateByUrl('/'),
-      error: (e) => {
-        this.error.set(mensajeDeError(e));
-        this.enviando.set(false);
-      },
-    });
+    this.auth
+      .registrar(nombres.trim(), apellidos.trim(), usuario, email, password, POLITICA.version)
+      .subscribe({
+        next: () => this.router.navigateByUrl('/'),
+        error: (e) => {
+          this.error.set(mensajeDeError(e));
+          this.enviando.set(false);
+        },
+      });
   }
 }

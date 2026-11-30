@@ -3,15 +3,15 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, UrlTree, provideRouter } from '@angular/router';
 import { Permiso } from '../models/finanzas.models';
-import { permisoGuard } from './auth.guards';
+import { permisoGuard, politicaGuard } from './auth.guards';
 
-function sesionCon(permisos: Permiso[]) {
+function sesionCon(permisos: Permiso[], politicaAceptada?: boolean) {
   localStorage.setItem(
     'gams-sesion',
     JSON.stringify({
       token: 't',
       expiraEn: '2099-01-01T00:00:00Z',
-      usuario: { id: 1, nombre: 'X', email: 'x@x.pe', rol: 'ANALISTA', permisos },
+      usuario: { id: 1, nombre: 'X', email: 'x@x.pe', rol: 'ANALISTA', permisos, politicaAceptada },
     }),
   );
   TestBed.configureTestingModule({
@@ -19,8 +19,28 @@ function sesionCon(permisos: Permiso[]) {
   });
 }
 
-const probar = (guard: ReturnType<typeof permisoGuard>) =>
-  TestBed.runInInjectionContext(() => guard({} as never, {} as never));
+const probar = (guard: ReturnType<typeof permisoGuard>, url = '/') =>
+  TestBed.runInInjectionContext(() => guard({} as never, { url } as never));
+
+describe('politicaGuard', () => {
+  afterEach(() => localStorage.clear());
+
+  it('should let in an account that accepted the privacy policy', () => {
+    sesionCon(['FINANZAS_PROPIAS'], true);
+    expect(probar(politicaGuard)).toBe(true);
+  });
+
+  it('should send an account that has not accepted it to read the policy, and remember where it was going', () => {
+    sesionCon(['FINANZAS_PROPIAS'], false);
+    const resultado = probar(politicaGuard, '/metas') as UrlTree;
+    expect(TestBed.inject(Router).serializeUrl(resultado)).toBe('/privacidad?volver=%2Fmetas');
+  });
+
+  it('should also ask a session saved by the previous version (it does not know yet)', () => {
+    sesionCon(['FINANZAS_PROPIAS']);
+    expect(probar(politicaGuard)).not.toBe(true);
+  });
+});
 
 describe('permisoGuard', () => {
   afterEach(() => localStorage.clear());
