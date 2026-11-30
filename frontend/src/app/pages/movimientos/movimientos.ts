@@ -20,7 +20,7 @@ import {
   esRetiro,
   esSaldoInicial,
 } from '../../models/finanzas.models';
-import { CategoriasService } from '../../services/categorias.service';
+import { CategoriasService, estaActiva } from '../../services/categorias.service';
 import { DialogoService } from '../../services/dialogo.service';
 import { mensajeDeError } from '../../services/errores';
 import {
@@ -104,7 +104,8 @@ export class Movimientos {
       .categorias()
       .filter((c) => c.tipo === this.tipoNuevo())
       .filter((c) => !esSaldoInicial(c) || !registrado || editando?.id === registrado.id)
-      .filter((c) => !(esAhorro(c) || esRetiro(c)) || editando?.categoriaId === c.id);
+      .filter((c) => !(esAhorro(c) || esRetiro(c)) || editando?.categoriaId === c.id)
+      .filter((c) => estaActiva(c) || editando?.categoriaId === c.id);
   });
 
   protected readonly clasificar = clasificar;

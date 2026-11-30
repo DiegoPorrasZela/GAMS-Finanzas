@@ -23,7 +23,7 @@ import {
   clasificar,
   esCategoriaDelSistema,
 } from '../../models/finanzas.models';
-import { CategoriasService } from '../../services/categorias.service';
+import { CategoriasService, estaActiva } from '../../services/categorias.service';
 import { DialogoService } from '../../services/dialogo.service';
 import { mensajeDeError } from '../../services/errores';
 import { MovimientosService, calcularTotales } from '../../services/movimientos.service';
@@ -91,7 +91,7 @@ export class RegistroRapido {
   protected readonly categorias = computed(() =>
     this.categoriasService
       .categorias()
-      .filter((c) => c.tipo === this.tipo() && !esCategoriaDelSistema(c)),
+      .filter((c) => c.tipo === this.tipo() && !esCategoriaDelSistema(c) && estaActiva(c)),
   );
 
   // Lo que ya registró antes (la más reciente de cada descripción) para autocompletar

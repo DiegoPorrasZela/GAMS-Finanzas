@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ToastService } from '../../services/toast.service';
 import { DialogoService } from '../../services/dialogo.service';
+import { CategoriasService } from '../../services/categorias.service';
 import { MovimientosService } from '../../services/movimientos.service';
 import { Movimientos } from './movimientos';
 
@@ -229,6 +230,27 @@ describe('Movimientos', () => {
     expect(pagina.querySelector<HTMLInputElement>('#monto')!.value).toBe('30');
     expect(pagina.querySelector<HTMLInputElement>('#fecha')!.value).not.toBe('2026-11-05'); // la de hoy
     expect(pagina.textContent).toContain('Nuevo movimiento'); // no es edición: se registra uno nuevo
+  });
+
+  it('should not offer an inactive category for a new movement, but keep it when editing one that uses it', async () => {
+    // El administrador desactivó "Transporte" (id 7), que usa la "Recarga de tarjeta"
+    TestBed.inject(CategoriasService).cargar();
+    http
+      .expectOne(`${api}/categorias`)
+      .flush([
+        ...categorias.slice(0, 2),
+        { id: 7, nombre: 'Transporte', tipo: 'GASTO', estado: 'INACTIVO' },
+      ]);
+    await fixture.whenStable();
+    const opciones = () =>
+      [...pagina.querySelectorAll<HTMLOptionElement>('#categoria option')].map((o) =>
+        o.textContent?.trim(),
+      );
+    expect(opciones()).toEqual(['Comida']);
+
+    pagina.querySelector<HTMLButtonElement>('[aria-label="Editar Recarga de tarjeta"]')!.click();
+    await fixture.whenStable();
+    expect(opciones()).toContain('Transporte');
   });
 
   it('should list the movements from the API', () => {

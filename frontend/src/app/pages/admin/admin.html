@@ -123,19 +123,30 @@
           </h3>
           <ul class="mt-2 divide-y divide-gray-100">
             @for (categoria of grupo.lista; track categoria.id) {
+              <!-- flex-wrap: si no entran el nombre y los botones, los botones bajan a otra línea -->
               <li
-                class="flex items-center justify-between gap-2 py-2"
+                class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2"
                 [class.text-green-700]="editando()?.id === categoria.id"
               >
-                <span class="flex min-w-0 items-center gap-2">
+                <span
+                  class="flex min-w-0 flex-1 basis-40 items-center gap-2"
+                  [class.opacity-50]="categoria.estado === 'INACTIVO'"
+                >
                   <app-icono-categoria
                     [icono]="categoria.icono"
                     [color]="categoria.color"
                     tamano="chico"
                   />
                   <span class="truncate text-gray-900">{{ categoria.nombre }}</span>
+                  @if (categoria.estado === 'INACTIVO') {
+                    <span
+                      class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600"
+                      title="No se ofrece para movimientos nuevos; los que ya la usan la conservan"
+                      >Inactiva</span
+                    >
+                  }
                 </span>
-                <span class="flex shrink-0 gap-2 text-sm">
+                <span class="ml-auto flex shrink-0 gap-2 text-sm">
                   @if (esDelSistema(categoria)) {
                     <span
                       class="text-xs text-gray-500"
@@ -149,6 +160,13 @@
                       class="font-medium text-gray-500 hover:text-green-700"
                     >
                       Editar
+                    </button>
+                    <button
+                      type="button"
+                      (click)="alternarEstado(categoria)"
+                      class="font-medium text-gray-500 hover:text-gray-900"
+                    >
+                      {{ categoria.estado === 'ACTIVO' ? 'Desactivar' : 'Activar' }}
                     </button>
                     <button
                       type="button"

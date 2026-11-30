@@ -136,6 +136,20 @@ export class Admin {
     this.enviado.set(false);
   }
 
+  // Una categoría con movimientos no se puede borrar, pero sí desactivar
+  protected alternarEstado(categoria: Categoria): void {
+    const activar = categoria.estado === 'INACTIVO';
+    this.categoriasService.cambiarEstado(categoria.id, activar).subscribe({
+      next: () =>
+        this.mostrar(
+          activar
+            ? `Categoría "${categoria.nombre}" activada: vuelve a aparecer al registrar movimientos.`
+            : `Categoría "${categoria.nombre}" desactivada: ya no aparece para movimientos nuevos.`,
+        ),
+      error: (e) => this.mostrar(mensajeDeError(e), true),
+    });
+  }
+
   protected async eliminarCategoria(categoria: Categoria): Promise<void> {
     const confirmado = await this.dialogo.confirmar({
       tono: 'peligro',

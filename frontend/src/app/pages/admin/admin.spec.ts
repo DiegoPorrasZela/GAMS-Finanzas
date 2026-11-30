@@ -31,6 +31,28 @@ describe('Admin (categorías)', () => {
 
   afterEach(() => http.verify());
 
+  it('should deactivate a category (it is kept, but marked as inactive)', async () => {
+    const fila = () =>
+      [...pagina.querySelectorAll('li')].find((li) => li.textContent?.includes('Comida'))!;
+    [...fila().querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Desactivar'))!
+      .click();
+
+    const peticion = http.expectOne({ method: 'PUT', url: `${api}/categorias/6/estado` });
+    expect(peticion.request.body).toEqual({ estado: 'INACTIVO' });
+    peticion.flush({
+      id: 6,
+      nombre: 'Comida',
+      tipo: 'GASTO',
+      icono: 'comida',
+      color: 'naranja',
+      estado: 'INACTIVO',
+    });
+    await fixture.whenStable();
+    expect(fila().textContent).toContain('Inactiva');
+    expect(fila().textContent).toContain('Activar');
+  });
+
   it('should create a category with the chosen icon and color', async () => {
     const nombre = pagina.querySelector<HTMLInputElement>('#nombre-categoria')!;
     nombre.value = 'Gimnasio';

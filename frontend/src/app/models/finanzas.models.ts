@@ -79,12 +79,16 @@ export interface DatosMovimiento {
   montoOriginal?: number;
 }
 
+// Una categoría INACTIVA ya no se ofrece para movimientos nuevos, pero los que ya la usan la conservan
+export type EstadoRegistro = 'ACTIVO' | 'INACTIVO';
+
 export interface Categoria {
   id: number;
   nombre: string;
   tipo: TipoMovimiento;
   icono: string; // clave del ícono (ej. "comida")
   color: string; // clave del color (ej. "naranja")
+  estado: EstadoRegistro;
 }
 
 export interface DatosCategoria {

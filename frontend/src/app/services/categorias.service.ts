@@ -14,9 +14,13 @@ const desdeApi = (c: CategoriaApi): Categoria => ({
   tipo: c.tipo.toLowerCase() as TipoMovimiento,
   icono: c.icono ?? 'etiqueta',
   color: c.color ?? 'gris',
+  estado: c.estado ?? 'ACTIVO',
 });
 
 const haciaApi = (datos: DatosCategoria) => ({ ...datos, tipo: datos.tipo.toUpperCase() });
+
+// Las que se pueden elegir para un movimiento nuevo
+export const estaActiva = (categoria: Categoria) => categoria.estado === 'ACTIVO';
 
 const ordenar = (lista: Categoria[]) =>
   [...lista].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.nombre.localeCompare(b.nombre, 'es'));
@@ -62,6 +66,15 @@ export class CategoriasService {
       tap((editada) =>
         this.lista.update((lista) => ordenar(lista.map((c) => (c.id === id ? editada : c)))),
       ),
+    );
+  }
+
+  // Desactivar: deja de ofrecerse para movimientos nuevos (no se borra)
+  cambiarEstado(id: number, activa: boolean): Observable<Categoria> {
+    const estado = activa ? 'ACTIVO' : 'INACTIVO';
+    return this.http.put<CategoriaApi>(`${this.api}/${id}/estado`, { estado }).pipe(
+      map(desdeApi),
+      tap((editada) => this.lista.update((lista) => lista.map((c) => (c.id === id ? editada : c)))),
     );
   }
 
