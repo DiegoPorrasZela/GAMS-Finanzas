@@ -180,6 +180,7 @@ export interface Perfil {
   versionPolitica: string | null; // versión de la política que aceptó
   fechaAceptacionPolitica: string | null; // cuándo la aceptó (ISO)
   motivoNoEliminable: string | null; // null = puede eliminar su cuenta; si no, por qué
+  cuentaDemo: boolean; // la demo es compartida: su usuario y contraseña no se pueden cambiar
 }
 
 export interface DatosPerfil {
@@ -227,6 +228,7 @@ export interface UsuarioAdmin extends Usuario {
   bloqueadoHasta: string | null; // fecha y hora ISO en que se libera sola
   intentosFallidos: number;
   ultimoAcceso: string | null; // último inicio de sesión (ISO); null si nunca entró
+  fechaAceptacionPolitica: string | null; // cuándo aceptó la política de privacidad (ISO)
   fechaCreacion: string; // ISO
 }
 

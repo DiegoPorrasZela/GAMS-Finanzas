@@ -29,8 +29,11 @@ export class PerfilService {
       .pipe(tap((sesion) => this.auth.reemplazarSesion(sesion)));
   }
 
-  cambiarPassword(actual: string, nueva: string): Observable<void> {
-    return this.http.put<void>(`${this.api}/perfil/password`, { actual, nueva });
+  // Cierra las sesiones de otros equipos: el backend entrega una sesión nueva para este
+  cambiarPassword(actual: string, nueva: string): Observable<Sesion> {
+    return this.http
+      .put<Sesion>(`${this.api}/perfil/password`, { actual, nueva })
+      .pipe(tap((sesion) => this.auth.reemplazarSesion(sesion)));
   }
 
   sexos(): Observable<Opcion[]> {

@@ -166,7 +166,9 @@ export class Perfil {
       next: () => {
         this.guardandoPassword.set(false);
         this.password.reset();
-        this.toast.exito('Contraseña cambiada. Úsala la próxima vez que inicies sesión.');
+        this.toast.exito(
+          'Contraseña cambiada. Por seguridad, cerramos tus sesiones abiertas en otros equipos.',
+        );
       },
       error: (e) => {
         this.guardandoPassword.set(false);

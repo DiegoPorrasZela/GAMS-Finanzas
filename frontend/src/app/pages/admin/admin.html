@@ -237,6 +237,14 @@
                     >Registrado el {{ usuario.fechaCreacion | date: 'dd/MM/yyyy' }}</span
                   >
                   <span class="whitespace-nowrap">
+                    {{
+                      usuario.politicaAceptada
+                        ? 'Aceptó la política el ' +
+                          (usuario.fechaAceptacionPolitica | date: 'dd/MM/yyyy')
+                        : 'No aceptó la política vigente'
+                    }}
+                  </span>
+                  <span class="whitespace-nowrap">
                     Último acceso:
                     {{
                       usuario.ultimoAcceso
