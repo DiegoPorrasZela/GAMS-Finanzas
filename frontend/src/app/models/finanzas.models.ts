@@ -229,3 +229,80 @@ export interface UsuarioAdmin extends Usuario {
   ultimoAcceso: string | null; // último inicio de sesión (ISO); null si nunca entró
   fechaCreacion: string; // ISO
 }
+
+// ---- Reportes del negocio (solo datos agregados; null = grupo de menos de 5 personas) ----
+
+interface PeriodoDeReporte {
+  desde: string; // AAAA-MM
+  hasta: string; // AAAA-MM
+  minimoPersonas: number;
+  suficientes: boolean; // false: hay menos de 5 personas y no se calcula nada más
+}
+
+export interface ReporteUsuarios extends PeriodoDeReporte {
+  cuentas: number;
+  nuevas: number;
+  activas: number;
+  porcentajeActivas: number | null;
+  meses: { mes: string; nuevas: number; activas: number }[];
+  embudo: { base: number; suficiente: boolean; pasos: PasoReporte[] };
+  usos: PasoReporte[];
+  // retencion[0..2]: % que volvió 1, 2 y 3 meses después (null si ese mes todavía no llega)
+  cohortes: { mes: string; cuentas: number; retencion: (number | null)[] }[];
+  cohortesOcultas: number;
+}
+
+export interface PasoReporte {
+  nombre: string;
+  personas: number;
+  porcentaje: number | null;
+}
+
+export interface Cumplimiento {
+  total: number;
+  cumplidos: number | null;
+  porcentaje: number | null;
+  avancePromedio: number | null;
+}
+
+export interface ReporteFinanzas extends PeriodoDeReporte {
+  personas: number;
+  ingresos: number | null;
+  gastos: number | null;
+  tasaAhorro: number | null;
+  gastoMensualPorPersona: number | null;
+  movimientos: number;
+  meses: { mes: string; ingresos: number | null; gastos: number | null }[];
+  categorias: {
+    nombre: string;
+    icono: string;
+    color: string;
+    total: number;
+    porcentaje: number | null;
+    otras: boolean;
+  }[];
+  nivelesAhorro: { nombre: string; personas: number | null }[];
+  presupuestos: Cumplimiento | null;
+  metas: Cumplimiento | null;
+  dias: { dia: number; nombre: string; total: number | null; porcentaje: number | null }[];
+  otraMoneda: {
+    personas: number;
+    movimientos: number | null;
+    porcentaje: number | null;
+    soles: number | null;
+  } | null;
+}
+
+export interface Segmento {
+  nombre: string;
+  personas: number;
+  gastoMensualPorPersona: number;
+  tasaAhorro: number | null;
+  otros: boolean;
+}
+
+export interface ReporteSegmentos extends PeriodoDeReporte {
+  personas: number;
+  dimensiones: { clave: string; nombre: string; segmentos: Segmento[] }[];
+  completitud: { dato: string; personas: number; porcentaje: number | null }[];
+}

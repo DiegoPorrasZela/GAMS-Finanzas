@@ -1,0 +1,424 @@
+<section>
+  <h1 class="text-3xl font-bold text-gray-900">Reportes del negocio</h1>
+  <p class="text-gray-500">
+    Cómo usan la app las personas, cuánto ahorran y en qué gastan, para tomar decisiones.
+  </p>
+</section>
+
+<!-- Filtro del período: una sola fila arriba, aplica a todos los reportes -->
+<div class="mt-6 flex flex-wrap items-end gap-3">
+  <div
+    role="group"
+    aria-label="Período rápido"
+    class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5"
+  >
+    @for (meses of presets; track meses) {
+      <button
+        type="button"
+        (click)="elegirUltimos(meses)"
+        [attr.aria-pressed]="presetActivo(meses)"
+        class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+        [class]="presetActivo(meses) ? 'bg-green-600 text-white' : 'text-gray-600 hover:bg-gray-50'"
+      >
+        {{ meses }} meses
+      </button>
+    }
+  </div>
+  <div class="flex w-full items-end gap-2 sm:w-auto">
+    <label class="min-w-0 flex-1 text-xs text-gray-500 sm:flex-none"
+      >Desde
+      <input
+        id="reporte-desde"
+        type="month"
+        [value]="desde()"
+        [max]="hasta()"
+        (change)="cambiarDesde($any($event.target).value)"
+        class="mt-0.5 block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+      />
+    </label>
+    <label class="min-w-0 flex-1 text-xs text-gray-500 sm:flex-none"
+      >Hasta
+      <input
+        id="reporte-hasta"
+        type="month"
+        [value]="hasta()"
+        [min]="desde()"
+        [max]="mesMaximo"
+        (change)="cambiarHasta($any($event.target).value)"
+        class="mt-0.5 block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 focus:border-green-500 focus:ring-2 focus:ring-green-500/30 focus:outline-none"
+      />
+    </label>
+  </div>
+  @if (cargando()) {
+    <span role="status" class="pb-2 text-sm text-gray-500">Actualizando…</span>
+  }
+</div>
+
+<p class="mt-3 max-w-3xl text-xs text-gray-500">
+  Solo cuentan los usuarios que aceptaron la política de privacidad (no los administradores, los
+  analistas ni la cuenta demo). Los datos de dinero, ahorro y perfil se muestran solo para grupos de
+  al menos 5 personas: los grupos más pequeños se juntan en "Otros" o no se muestran.
+</p>
+
+@if (error()) {
+  <p role="alert" class="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{{ error() }}</p>
+}
+
+<!-- Mientras llegan los datos nuevos, se ven los anteriores un poco apagados (sin saltos) -->
+<div class="transition-opacity" [class.opacity-60]="cargando()">
+  <!-- ================= Usuarios ================= -->
+  @if (usuarios(); as u) {
+    <h2 class="mt-8 text-xl font-semibold text-gray-900">Usuarios</h2>
+    @if (!u.suficientes) {
+      <div
+        class="mt-4 rounded-xl border border-dashed border-gray-300 bg-white px-6 py-10 text-center"
+      >
+        <p class="font-medium text-gray-900">
+          Todavía no hay suficientes personas para mostrar reportes.
+        </p>
+        <p class="mt-1 text-sm text-gray-500">
+          Hay {{ u.cuentas }} {{ u.cuentas === 1 ? 'cuenta' : 'cuentas' }} que aceptaron la política
+          de privacidad y se necesitan al menos {{ u.minimoPersonas }}, para que nadie pueda ser
+          reconocido en un reporte.
+        </p>
+      </div>
+    } @else {
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <p class="text-sm text-gray-500">Cuentas</p>
+          <p class="mt-1 text-3xl font-semibold text-gray-900">{{ u.cuentas }}</p>
+          <p class="mt-1 text-xs text-gray-500">Registradas hasta el final del período</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <p class="text-sm text-gray-500">Cuentas nuevas</p>
+          <p class="mt-1 text-3xl font-semibold text-gray-900">{{ u.nuevas }}</p>
+          <p class="mt-1 text-xs text-gray-500">Se registraron en el período</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <p class="text-sm text-gray-500">Usuarios activos</p>
+          <p class="mt-1 text-3xl font-semibold text-gray-900">{{ u.activas }}</p>
+          <p class="mt-1 text-xs text-gray-500">
+            {{ porciento(u.porcentajeActivas) }} de las cuentas usó la app en el período
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <h3 class="font-semibold text-gray-900">Cuentas nuevas y usuarios activos por mes</h3>
+          <p class="mt-1 text-sm text-gray-500">
+            Un usuario está activo en un mes si entró a la app o registró un movimiento con fecha de
+            ese mes.
+          </p>
+          <div class="mt-4">
+            <app-grafico-columnas
+              [series]="seriesUsuarios"
+              [puntos]="mesesUsuarios()"
+              descripcion="Cuentas nuevas y usuarios activos de cada mes del período."
+            />
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <h3 class="font-semibold text-gray-900">Embudo de activación</h3>
+          <p class="mt-1 text-sm text-gray-500">
+            De las {{ u.embudo.base }} cuentas nuevas del período, cuántas dieron cada paso. Muestra
+            en qué paso se quedan las personas que no siguen.
+          </p>
+          <div class="mt-4">
+            @if (u.embudo.suficiente) {
+              <app-grafico-barras
+                [filas]="embudo()"
+                [maximo]="100"
+                descripcion="Porcentaje de las cuentas nuevas que dio cada paso"
+              />
+            } @else {
+              <p class="text-sm text-gray-500">
+                Hubo menos de {{ u.minimoPersonas }} cuentas nuevas en el período: elige un período
+                más largo.
+              </p>
+            }
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <h3 class="font-semibold text-gray-900">Uso de las funciones</h3>
+          <p class="mt-1 text-sm text-gray-500">
+            Qué porcentaje de los {{ u.activas }} usuarios activos usa cada función. Las menos
+            usadas son las que conviene dar a conocer o mejorar.
+          </p>
+          <div class="mt-4">
+            <app-grafico-barras
+              [filas]="usos()"
+              [maximo]="100"
+              descripcion="Porcentaje de los usuarios activos que usa cada función"
+            />
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <h3 class="font-semibold text-gray-900">Retención por mes de registro</h3>
+          <p class="mt-1 text-sm text-gray-500">
+            De las personas que se registraron en un mes, qué porcentaje volvió a usar la app 1, 2 y
+            3 meses después. Mientras más oscuro, más personas volvieron.
+          </p>
+          @if (cohortes().length) {
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-sm tabular-nums">
+                <thead class="text-xs text-gray-500">
+                  <tr>
+                    <th scope="col" class="py-1 pr-3 text-left font-medium">Mes de registro</th>
+                    <th scope="col" class="py-1 pr-3 text-right font-medium">Cuentas</th>
+                    <th scope="col" class="py-1 pr-2 text-center font-medium">1 mes</th>
+                    <th scope="col" class="py-1 pr-2 text-center font-medium">2 meses</th>
+                    <th scope="col" class="py-1 text-center font-medium">3 meses</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  @for (cohorte of cohortes(); track cohorte.mes) {
+                    <tr>
+                      <th scope="row" class="py-1.5 pr-3 text-left font-medium text-gray-900">
+                        {{ cohorte.nombre }}
+                      </th>
+                      <td class="py-1.5 pr-3 text-right text-gray-700">{{ cohorte.cuentas }}</td>
+                      @for (valor of cohorte.retencion; track $index) {
+                        <td class="py-1 pr-2 text-center">
+                          @if (valor === null) {
+                            <span class="text-xs text-gray-400">Aún no llega</span>
+                          } @else {
+                            <span
+                              class="inline-block min-w-14 rounded px-1.5 py-1 text-gray-900"
+                              [style.background-color]="
+                                'rgba(37, 125, 224, ' + (0.08 + (valor / 100) * 0.42) + ')'
+                              "
+                              >{{ porciento(valor) }}</span
+                            >
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="mt-4 text-sm text-gray-500">
+              Ningún mes del período tuvo al menos {{ u.minimoPersonas }} cuentas nuevas.
+            </p>
+          }
+          @if (u.cohortesOcultas > 0) {
+            <p class="mt-2 text-xs text-gray-500">
+              {{ u.cohortesOcultas }}
+              {{ u.cohortesOcultas === 1 ? 'mes tuvo' : 'meses tuvieron' }} menos de
+              {{ u.minimoPersonas }} cuentas nuevas y no se muestran.
+            </p>
+          }
+        </section>
+      </div>
+    }
+  }
+
+  <!-- ================= Dinero ================= -->
+  @if (finanzas(); as f) {
+    @if (usuarios()?.suficientes) {
+      <h2 class="mt-10 text-xl font-semibold text-gray-900">Dinero</h2>
+      @if (!f.suficientes) {
+        <p
+          class="mt-4 rounded-xl border border-dashed border-gray-300 bg-white px-6 py-6 text-sm text-gray-500"
+        >
+          En este período registraron movimientos {{ f.personas }}
+          {{ f.personas === 1 ? 'persona' : 'personas' }}: se necesitan al menos
+          {{ f.minimoPersonas }} para mostrar datos de dinero.
+        </p>
+      } @else {
+        <div class="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-gray-500">Ingresos</p>
+            <p class="mt-1 text-2xl font-semibold text-gray-900">{{ soles(f.ingresos) }}</p>
+            <p class="mt-1 text-xs text-gray-500">De {{ f.personas }} personas en el período</p>
+          </div>
+          <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-gray-500">Gastos</p>
+            <p class="mt-1 text-2xl font-semibold text-gray-900">{{ soles(f.gastos) }}</p>
+            <p class="mt-1 text-xs text-gray-500">Sin contar lo separado para ahorrar</p>
+          </div>
+          <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-gray-500">Tasa de ahorro</p>
+            <p class="mt-1 text-2xl font-semibold text-gray-900">{{ porciento(f.tasaAhorro) }}</p>
+            <p class="mt-1 text-xs text-gray-500">De lo que ganan, lo que no gastan</p>
+          </div>
+          <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p class="text-sm text-gray-500">Gasto al mes por persona</p>
+            <p class="mt-1 text-2xl font-semibold text-gray-900">
+              {{ soles(f.gastoMensualPorPersona) }}
+            </p>
+            <p class="mt-1 text-xs text-gray-500">Promedio de las personas con movimientos</p>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-900">Ingresos y gastos por mes</h3>
+            <p class="mt-1 text-sm text-gray-500">
+              Lo que ganaron y gastaron todos juntos cada mes. Sirve para ver en qué meses se gasta
+              más (ej. inicio de clases o fiestas).
+            </p>
+            <app-grafico-meses [meses]="mesesDinero()" />
+            @if (mesesDineroOcultos() > 0) {
+              <p class="mt-2 text-xs text-gray-500">
+                {{ mesesDineroOcultos() }}
+                {{ mesesDineroOcultos() === 1 ? 'mes tuvo' : 'meses tuvieron' }} movimientos de
+                menos de {{ f.minimoPersonas }} personas y no se muestran.
+              </p>
+            }
+          </section>
+
+          <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-900">¿En qué se gasta?</h3>
+            <p class="mt-1 text-sm text-gray-500">
+              Qué parte del gasto total se va en cada categoría. Una categoría que usan menos de
+              {{ f.minimoPersonas }} personas se junta con otras.
+            </p>
+            <div class="mt-4">
+              <app-grafico-barras
+                [filas]="categorias()"
+                descripcion="Porcentaje del gasto total en cada categoría"
+              />
+            </div>
+          </section>
+
+          <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-900">¿Cuánto ahorran?</h3>
+            <p class="mt-1 text-sm text-gray-500">
+              Cuántas personas están en cada nivel, según qué parte de lo que ganaron no gastaron en
+              el período.
+            </p>
+            <div class="mt-4">
+              <app-grafico-barras
+                [filas]="niveles()"
+                descripcion="Cantidad de personas en cada nivel de ahorro"
+              />
+            </div>
+          </section>
+
+          <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-900">Presupuestos y metas</h3>
+            <dl class="mt-4 grid gap-5 sm:grid-cols-2">
+              <div>
+                <dt class="text-sm text-gray-500">Presupuestos cumplidos</dt>
+                <dd class="mt-1 text-2xl font-semibold text-gray-900">
+                  {{ cumplimientoTexto(f.presupuestos, 'presupuestos de meses terminados') }}
+                </dd>
+                @if (f.presupuestos?.porcentaje != null) {
+                  <dd class="mt-1 text-xs text-gray-500">
+                    {{ porciento(f.presupuestos!.porcentaje) }} de los meses no se pasaron del
+                    límite. En promedio gastaron el
+                    {{ porciento(f.presupuestos!.avancePromedio) }} de su límite.
+                  </dd>
+                }
+              </div>
+              <div>
+                <dt class="text-sm text-gray-500">Metas de ahorro cumplidas</dt>
+                <dd class="mt-1 text-2xl font-semibold text-gray-900">
+                  {{ cumplimientoTexto(f.metas, 'metas de ahorro') }}
+                </dd>
+                @if (f.metas?.porcentaje != null) {
+                  <dd class="mt-1 text-xs text-gray-500">
+                    {{ porciento(f.metas!.porcentaje) }} llegaron a su objetivo. En promedio van en
+                    el {{ porciento(f.metas!.avancePromedio) }}.
+                  </dd>
+                }
+              </div>
+            </dl>
+            <p class="mt-4 text-xs text-gray-500">
+              Presupuestos: solo de meses que ya terminaron. Metas: todas, hasta hoy.
+            </p>
+          </section>
+
+          <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-900">Gasto por día de la semana</h3>
+            <p class="mt-1 text-sm text-gray-500">
+              Qué parte del gasto se hace cada día. Ayuda a elegir cuándo enviar recordatorios o
+              consejos.
+            </p>
+            <div class="mt-4">
+              <app-grafico-barras
+                [filas]="dias()"
+                descripcion="Porcentaje del gasto en cada día de la semana"
+              />
+            </div>
+          </section>
+
+          <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-900">Pagos en dólares o euros</h3>
+            @if (f.otraMoneda; as o) {
+              @if (o.movimientos !== null) {
+                <p class="mt-3 text-2xl font-semibold text-gray-900">
+                  {{ porciento(o.porcentaje) }}
+                </p>
+                <p class="mt-1 text-sm text-gray-500">
+                  de los movimientos ({{ o.movimientos }}) se pagaron en otra moneda, por
+                  {{ soles(o.soles) }} en total, entre {{ o.personas }} personas.
+                </p>
+              } @else {
+                <p class="mt-3 text-sm text-gray-500">
+                  {{
+                    o.personas === 0
+                      ? 'Nadie pagó en otra moneda en este período.'
+                      : 'Menos de ' +
+                        f.minimoPersonas +
+                        ' personas pagaron en otra moneda: no se muestran los montos.'
+                  }}
+                </p>
+              }
+            }
+          </section>
+        </div>
+      }
+    }
+  }
+
+  <!-- ================= Perfil de los usuarios ================= -->
+  @if (segmentos(); as s) {
+    @if (s.suficientes) {
+      <h2 class="mt-10 text-xl font-semibold text-gray-900">Perfil de los usuarios</h2>
+      <p class="mt-1 max-w-3xl text-sm text-gray-500">
+        Cuánto gasta al mes, en promedio, cada persona de un grupo, y qué parte de lo que gana
+        ahorra. Solo grupos de al menos {{ s.minimoPersonas }} personas que registraron movimientos.
+      </p>
+      <div class="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        @for (dimension of dimensiones(); track dimension.clave) {
+          <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <h3 class="font-semibold text-gray-900">Según {{ dimension.nombre.toLowerCase() }}</h3>
+            <div class="mt-4">
+              @if (dimension.filas.length) {
+                <app-grafico-barras
+                  [filas]="dimension.filas"
+                  [descripcion]="
+                    'Gasto mensual por persona según ' + dimension.nombre.toLowerCase()
+                  "
+                />
+              } @else {
+                <p class="text-sm text-gray-500">No hay grupos con suficientes personas.</p>
+              }
+            </div>
+          </section>
+        }
+        <section class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <h3 class="font-semibold text-gray-900">¿Cuántos completaron su perfil?</h3>
+          <p class="mt-1 text-sm text-gray-500">
+            Los datos personales son opcionales. Si pocos los completan, los grupos de arriba
+            representan a menos personas.
+          </p>
+          <div class="mt-4">
+            <app-grafico-barras
+              [filas]="completitud()"
+              [maximo]="100"
+              descripcion="Porcentaje de personas que indicó cada dato de su perfil"
+            />
+          </div>
+        </section>
+      </div>
+    }
+  }
+</div>
