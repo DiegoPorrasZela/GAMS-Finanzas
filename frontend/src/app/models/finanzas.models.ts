@@ -140,3 +140,13 @@ export interface Usuario {
   email: string;
   rol: Rol;
 }
+
+// Usuario tal como lo ve el administrador: con el estado de su cuenta y su actividad
+export interface UsuarioAdmin extends Usuario {
+  estado: EstadoRegistro;
+  bloqueado: boolean; // bloqueada ahora mismo por contraseñas equivocadas
+  bloqueadoHasta: string | null; // fecha y hora ISO en que se libera sola
+  intentosFallidos: number;
+  ultimoAcceso: string | null; // último inicio de sesión (ISO); null si nunca entró
+  fechaCreacion: string; // ISO
+}

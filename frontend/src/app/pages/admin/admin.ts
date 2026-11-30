@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Icono } from '../../components/icono/icono';
@@ -12,7 +13,7 @@ import {
 import {
   Categoria,
   TipoMovimiento,
-  Usuario,
+  UsuarioAdmin,
   esCategoriaDelSistema,
 } from '../../models/finanzas.models';
 import { AuthService } from '../../services/auth.service';
@@ -24,7 +25,7 @@ import { UsuariosService } from '../../services/usuarios.service';
 
 // Panel del administrador: CRUD de categorías y gestión de usuarios
 @Component({
-  imports: [ReactiveFormsModule, Icono, IconoCategoria],
+  imports: [ReactiveFormsModule, DatePipe, Icono, IconoCategoria],
   selector: 'app-admin',
   templateUrl: './admin.html',
 })
@@ -67,7 +68,7 @@ export class Admin {
   });
 
   // ---- Usuarios ----
-  protected readonly usuarios = signal<Usuario[]>([]);
+  protected readonly usuarios = signal<UsuarioAdmin[]>([]);
   protected readonly estadoUsuarios = signal<'cargando' | 'listo' | 'error'>('cargando');
 
   constructor() {
@@ -169,14 +170,58 @@ export class Admin {
     });
   }
 
-  protected async eliminarUsuario(usuario: Usuario): Promise<void> {
+  // Desactivar en vez de eliminar: no puede entrar, pero su cuenta y sus datos se conservan
+  protected async alternarEstadoUsuario(usuario: UsuarioAdmin): Promise<void> {
+    const desactivar = usuario.estado === 'ACTIVO';
+    if (
+      desactivar &&
+      !(await this.dialogo.confirmar({
+        tono: 'aviso',
+        titulo: `¿Desactivar la cuenta de ${usuario.nombre}?`,
+        mensaje: `${usuario.nombreUsuario ?? usuario.email} no podrá iniciar sesión, y si tiene una sesión abierta se cerrará.`,
+        detalle: 'Sus datos se conservan: puedes reactivarla cuando quieras.',
+        confirmar: 'Desactivar cuenta',
+      }))
+    ) {
+      return;
+    }
+    this.usuariosService.cambiarEstado(usuario.id, desactivar ? 'INACTIVO' : 'ACTIVO').subscribe({
+      next: (actualizado) => {
+        this.reemplazarUsuario(actualizado);
+        this.mostrar(
+          desactivar
+            ? `Cuenta de ${usuario.nombre} desactivada.`
+            : `Cuenta de ${usuario.nombre} reactivada: ya puede iniciar sesión.`,
+        );
+      },
+      error: (e) => this.mostrar(mensajeDeError(e), true),
+    });
+  }
+
+  protected desbloquearUsuario(usuario: UsuarioAdmin): void {
+    this.usuariosService.desbloquear(usuario.id).subscribe({
+      next: (actualizado) => {
+        this.reemplazarUsuario(actualizado);
+        this.mostrar(
+          `Cuenta de ${usuario.nombre} desbloqueada: ya puede intentar entrar de nuevo.`,
+        );
+      },
+      error: (e) => this.mostrar(mensajeDeError(e), true),
+    });
+  }
+
+  private reemplazarUsuario(actualizado: UsuarioAdmin): void {
+    this.usuarios.update((lista) => lista.map((u) => (u.id === actualizado.id ? actualizado : u)));
+  }
+
+  protected async eliminarUsuario(usuario: UsuarioAdmin): Promise<void> {
     const confirmado = await this.dialogo.confirmar({
       tono: 'peligro',
-      titulo: `¿Eliminar la cuenta de ${usuario.nombre}?`,
+      titulo: `¿Eliminar definitivamente la cuenta de ${usuario.nombre}?`,
       mensaje: usuario.email,
       detalle:
-        'También se borrarán todos sus movimientos, presupuestos, metas y ahorros. Esta acción no se puede deshacer.',
-      confirmar: 'Eliminar cuenta',
+        'Se borrarán para siempre sus movimientos, presupuestos, metas y ahorros. Si solo quieres que no pueda entrar, mejor desactívala.',
+      confirmar: 'Eliminar definitivamente',
     });
     if (!confirmado) return;
 

@@ -194,37 +194,88 @@
     </div>
     <ul class="divide-y divide-gray-100">
       @for (usuario of usuarios(); track usuario.id) {
-        <li class="flex items-center gap-3 px-6 py-3">
-          <div class="min-w-0 flex-1">
-            <p class="truncate font-medium text-gray-900">
-              {{ usuario.nombre }}
-              @if (usuario.id === idActual()) {
-                <span class="text-sm font-normal text-gray-500">(tú)</span>
+        @let inactiva = usuario.estado === 'INACTIVO';
+        <li class="px-6 py-4" [class.bg-gray-50]="inactiva">
+          <div class="flex items-start gap-3">
+            <div class="min-w-0 flex-1" [class.opacity-60]="inactiva">
+              <p class="truncate font-medium text-gray-900">
+                {{ usuario.nombre }}
+                @if (usuario.id === idActual()) {
+                  <span class="text-sm font-normal text-gray-500">(tú)</span>
+                }
+              </p>
+              <p class="truncate text-sm text-gray-500">
+                @if (usuario.nombreUsuario) {
+                  <span class="font-medium text-gray-700">{{ usuario.nombreUsuario }}</span> ·
+                }
+                {{ usuario.email }}
+              </p>
+              <!-- Estado de la cuenta (debajo del correo: así no le quita espacio al nombre en el celular) -->
+              @if (inactiva) {
+                <p class="mt-1">
+                  <span class="rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700"
+                    >Desactivada</span
+                  >
+                </p>
+              } @else if (usuario.bloqueado) {
+                <p class="mt-1">
+                  <span
+                    class="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+                    title="Por contraseñas equivocadas seguidas; se libera sola a esa hora"
+                  >
+                    Bloqueada hasta las {{ usuario.bloqueadoHasta | date: 'HH:mm' }}
+                  </span>
+                </p>
               }
-            </p>
-            <p class="truncate text-sm text-gray-500">
-              @if (usuario.nombreUsuario) {
-                <span class="font-medium text-gray-700">{{ usuario.nombreUsuario }}</span> ·
-              }
-              {{ usuario.email }}
-            </p>
-          </div>
-          <span
-            class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"
-            [class]="
-              usuario.rol === 'ADMIN' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'
-            "
-          >
-            {{ usuario.rol }}
-          </span>
-          @if (usuario.id !== idActual()) {
-            <button
-              type="button"
-              (click)="eliminarUsuario(usuario)"
-              class="shrink-0 text-sm font-medium text-gray-500 hover:text-red-600"
+              <p class="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500">
+                <span class="whitespace-nowrap"
+                  >Registrado el {{ usuario.fechaCreacion | date: 'dd/MM/yyyy' }}</span
+                >
+                <span class="whitespace-nowrap">
+                  Último acceso:
+                  {{
+                    usuario.ultimoAcceso
+                      ? (usuario.ultimoAcceso | date: 'dd/MM/yyyy HH:mm')
+                      : 'nunca'
+                  }}
+                </span>
+              </p>
+            </div>
+            <span
+              class="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"
+              [class]="
+                usuario.rol === 'ADMIN' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'
+              "
             >
-              Eliminar
-            </button>
+              {{ usuario.rol }}
+            </span>
+          </div>
+          @if (usuario.id !== idActual()) {
+            <div class="mt-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-sm">
+              @if (usuario.bloqueado && !inactiva) {
+                <button
+                  type="button"
+                  (click)="desbloquearUsuario(usuario)"
+                  class="font-medium text-amber-700 hover:text-amber-900"
+                >
+                  Desbloquear
+                </button>
+              }
+              <button
+                type="button"
+                (click)="alternarEstadoUsuario(usuario)"
+                class="font-medium text-gray-500 hover:text-gray-900"
+              >
+                {{ inactiva ? 'Reactivar' : 'Desactivar' }}
+              </button>
+              <button
+                type="button"
+                (click)="eliminarUsuario(usuario)"
+                class="font-medium text-gray-500 hover:text-red-600"
+              >
+                Eliminar
+              </button>
+            </div>
           }
         </li>
       } @empty {

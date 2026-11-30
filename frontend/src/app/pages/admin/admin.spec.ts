@@ -31,6 +31,36 @@ describe('Admin (categorías)', () => {
 
   afterEach(() => http.verify());
 
+  it('should show a locked account and unlock it', async () => {
+    const usuario = {
+      id: 9,
+      nombre: 'Ana Torres',
+      nombreUsuario: 'ana.torres',
+      email: 'ana@x.pe',
+      rol: 'USUARIO',
+      estado: 'ACTIVO',
+      bloqueado: true,
+      bloqueadoHasta: '2026-11-30T15:15:00Z',
+      intentosFallidos: 5,
+      ultimoAcceso: null,
+      fechaCreacion: '2026-10-01T05:00:00Z',
+    };
+    fixture.componentInstance['usuarios'].set([usuario as never]);
+    await fixture.whenStable();
+    const fila = () =>
+      [...pagina.querySelectorAll('li')].find((li) => li.textContent?.includes('Ana Torres'))!;
+    expect(fila().textContent).toContain('Bloqueada hasta las');
+    expect(fila().textContent).toContain('Último acceso: nunca');
+
+    [...fila().querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Desbloquear'))!
+      .click();
+    const peticion = http.expectOne({ method: 'POST', url: `${api}/usuarios/9/desbloquear` });
+    peticion.flush({ ...usuario, bloqueado: false, bloqueadoHasta: null, intentosFallidos: 0 });
+    await fixture.whenStable();
+    expect(fila().textContent).not.toContain('Bloqueada');
+  });
+
   it('should deactivate a category (it is kept, but marked as inactive)', async () => {
     const fila = () =>
       [...pagina.querySelectorAll('li')].find((li) => li.textContent?.includes('Comida'))!;
